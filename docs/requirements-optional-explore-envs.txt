@@ -1,0 +1,38 @@
+# Optional: full Explore Envs coverage — MuJoCo, Box2D, Highway, PettingZoo extras, etc.
+# From repository root:
+#
+#   pip install -r docs/requirements-optional-explore-envs.txt
+#
+# Box2D on Windows: install SWIG first (e.g. conda install swig), then re-run if gymnasium[box2d] fails.
+#
+# PettingZoo Atari (multi-agent-ale-py) is NOT listed here by default on purpose:
+# on Windows it often fails to build from source (CMake path length > 260 chars in %TEMP%).
+# See docs/optional_environment_dependencies.md → “PettingZoo Atari (Windows)”.
+
+# --- MuJoCo + curated driving (same pins as pyproject.toml [all_envs]) ---
+highway-env>=1.8
+mujoco>=2.3
+gymnasium[mujoco]>=0.29
+gymnasium[box2d]>=0.29
+
+# --- Gymnasium registry extras (v2/v3 envs moved to robotics package) ---
+gymnasium-robotics
+
+# --- Shimmy / Gym compatibility envs ---
+shimmy[gym-v21]
+
+# --- JAX + Flax (phys2d/*, tabular/* — needs ``flax``, not jax alone) ---
+# Windows: Flax pulls orbax-checkpoint; WinError 206 / mkdir failures = MAX_PATH.
+# Fix: enable HKLM LongPathsEnabled (DWORD 1) + reboot; AND/OR conda env on short path on E:\
+# (see docs/optional_environment_dependencies.md → JAX / Flax).
+jax
+flax
+
+# --- PettingZoo optional stacks (works from wheels on most setups) ---
+rlcard
+pymunk
+
+# --- PettingZoo Atari: ``ale-py`` (Arcade Learning Environment) + ``multi-agent-ale-py`` ---
+# On Linux/WSL these often work from wheels; on Windows use WSL or conda-forge.
+# ale-py
+# multi-agent-ale-py

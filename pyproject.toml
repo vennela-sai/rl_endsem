@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "k-llm-toc"
+version = "0.1.0"
+description = "K-LLM-TOC: Knowledge-driven LLM curriculum for robust MARL (local)"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "moony" }]
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "pydantic>=2.0",
+  "python-dotenv>=1.0",
+  "requests>=2.32",
+  "numpy>=1.26",
+  "torch>=2.2",
+  "torchvision>=0.17",
+  "pillow>=10.0",
+  "scipy>=1.12",
+  "gymnasium>=0.29",
+  "pettingzoo==1.24.3",
+  "pygame-ce>=2.4",
+  "supersuit>=3.9",
+  "tqdm>=4.66",
+  "captum>=0.7",
+  "plotly>=5.20",
+  "pandas>=2.2",
+  "jinja2>=3.1",
+  "orjson>=3.10",
+  "pyyaml>=6.0",
+  "python-multipart>=0.0.9",
+  "wikipedia-api>=0.6",
+  "aiofiles>=23.0",
+]
+
+[project.optional-dependencies]
+highway = ["highway-env>=1.8"]
+mujoco = ["mujoco>=2.3", "gymnasium[mujoco]>=0.29"]
+box2d = ["gymnasium[box2d]>=0.29"]
+all_envs = [
+  "highway-env>=1.8",
+  "mujoco>=2.3",
+  "gymnasium[mujoco]>=0.29",
+  "gymnasium[box2d]>=0.29",
+]
+dev = [
+  "ruff>=0.6",
+  "pytest>=8.2",
+  "httpx>=0.27",
+  "pytest-timeout>=2.3",
+  "mypy>=1.11",
+  "types-requests>=2.32",
+  "streamlit>=1.38",
+]
+
+[tool.setuptools]
+package-dir = {"" = "."}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["k_llm_toc*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+exclude = [
+  "artifacts",
+  "checkpoints",
+  "tactics_library",
+  "report",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+

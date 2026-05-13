@@ -1,0 +1,2914 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>K-LLM-TOC — Describe it. Train it. Own it.</title>
+  <!-- Bootswatch Slate + klt-* overrides (studio-grade dark, not saturated) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/slate/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <style>
+    :root {
+      --klt-bg-deep: #0d1117;
+      --klt-surface: #161b22;
+      --klt-surface-2: #1c2128;
+      --klt-border: #30363d;
+      --klt-text: #f0f6fc;
+      --klt-muted: #8b949e;
+      --klt-muted-bright: #b7bec7;
+      --klt-accent: #58a6ff;
+      --bg: #0d1117; --panel: #161b22; --border: #30363d;
+      --accent: #58a6ff; --text: #f0f6fc; --muted: #8b949e;
+      --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+    }
+    * { box-sizing:border-box; }
+    html { -webkit-font-smoothing: antialiased; }
+    body {
+      font-family:'DM Sans',system-ui,sans-serif;
+      font-size:17px;
+      line-height:1.55;
+      letter-spacing:0;
+      background: linear-gradient(180deg, var(--klt-bg-deep) 0%, #121620 40%, var(--klt-bg-deep) 100%) fixed !important;
+      color: var(--klt-text) !important;
+    }
+    .klt-navbar {
+      background: rgba(13, 17, 23, 0.9) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--klt-border) !important;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .klt-navbar .navbar-brand { color: var(--klt-text) !important; }
+    .klt-navbar .nav-link {
+      color: var(--klt-muted-bright) !important;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem !important;
+    }
+    .klt-navbar .nav-link:hover { color: #fff !important; background: rgba(255,255,255,0.06); }
+    .klt-navbar .nav-link.active {
+      color: #fff !important;
+      background: rgba(56, 139, 253, 0.15) !important;
+    }
+    .klt-navbar .navbar-brand small { color: var(--klt-muted-bright) !important; font-size: 0.78rem !important; }
+    footer.border-top {
+      background: rgba(13, 17, 23, 0.97) !important;
+      border-color: var(--klt-border) !important;
+      color: var(--klt-muted-bright) !important;
+    }
+    footer.border-top strong { color: var(--klt-text) !important; }
+    .letter-spacing-1 { letter-spacing: 0.12em; }
+    .home-hero-band {
+      background: linear-gradient(145deg, #1a2029 0%, #161b22 45%, #0f1419 100%);
+      border: 1px solid var(--klt-border) !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    #view-home .home-hero-band .card {
+      background: var(--klt-surface-2) !important;
+      border: 1px solid var(--klt-border) !important;
+      border-radius: 14px !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    #view-home .home-hero-band h1 { letter-spacing: -0.03em; }
+    #view-home .row.g-3 > .col-md-4 > div {
+      background: linear-gradient(165deg, #1c2128, #161b22) !important;
+      border: 1px solid var(--klt-border) !important;
+      border-radius: 14px !important;
+      padding: 1.25rem 1.35rem !important;
+      min-height: 5.75rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    #view-home .home-step-num {
+      width: 2.35rem; height: 2.35rem; font-size: 1rem;
+      background: rgba(56, 139, 253, 0.18); color: #a5d0ff; border: 1px solid rgba(88,166,255,0.35);
+    }
+    #view-home .row.row-cols-md-4 .card {
+      background: var(--klt-surface) !important;
+      border: 1px solid var(--klt-border) !important;
+      border-radius: 16px !important;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    #view-home .row.row-cols-md-4 .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+    }
+    #view-home .row.row-cols-md-4 .display-6 { font-size: 2.35rem !important; letter-spacing: -0.02em; }
+    #view-home .row.row-cols-md-4 .small {
+      font-size: 0.72rem !important;
+      letter-spacing: 0.1em;
+      color: var(--klt-muted-bright) !important;
+      font-weight: 600;
+    }
+    #view-home #recentRuns .list-group {
+      border-radius: 12px !important;
+      overflow: hidden;
+      border: 1px solid var(--klt-border) !important;
+    }
+    #view-home #recentRuns .list-group-item {
+      background: var(--klt-bg-deep) !important;
+      border-color: var(--klt-border) !important;
+      padding: 1.1rem 1.25rem !important;
+    }
+    #view-home #recentRuns .list-group-item:hover { background: var(--klt-surface) !important; }
+    #view-home #recentRuns .fw-semibold { font-size: 1.02rem; }
+    #view-home #recentRuns .klt-run-meta { color: var(--klt-muted-bright) !important; font-size: 0.82rem !important; }
+    #view-home #recentRuns .klt-run-algo { color: var(--klt-muted-bright) !important; font-size: 0.85rem; font-weight: 500; }
+    #view-home .surface-card {
+      background: var(--klt-surface) !important;
+      border: 1px solid var(--klt-border) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+    }
+    #view-home .home-stat-hint { color: var(--klt-muted-bright) !important; font-size: 0.95rem !important; line-height: 1.55; }
+    #view-home .lead.text-light { color: #e6edf3 !important; }
+    #view-home .text-light-emphasis { color: var(--klt-muted-bright) !important; }
+    #view-home .row.g-3 .text-light-emphasis,
+    #view-home .row.g-3 .small.text-light-emphasis { font-size: 1rem !important; line-height: 1.5 !important; }
+    .home-step-num {
+      width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.95rem; background: rgba(13, 110, 253, 0.25); color: #9ec5fe; flex-shrink: 0;
+    }
+    .home-stat-hint { font-size: 0.8125rem; max-width: 48rem; }
+    .about-lead { font-size: 1.05rem; line-height: 1.65; color: var(--bs-secondary-color); }
+    .about-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.65rem; color: var(--bs-emphasis-color); }
+    .about-card p:last-child { margin-bottom: 0; }
+    .font-mono { font-family:'JetBrains Mono',monospace !important; }
+    .navbar-brand .brand-accent { color: var(--bs-primary); }
+    main.klt-main { max-width: 1320px; margin-left:auto; margin-right:auto; }
+    section.view { display:none; }
+    section.view.active { display:block; }
+    .surface-card {
+      background:var(--panel); border:1px solid var(--border); border-radius:12px;
+      padding:18px 20px; margin-bottom:16px;
+    }
+    .surface-card h2 { margin:0 0 12px; font-size:1.25rem; font-weight:700; color:var(--bs-emphasis-color, #fff); }
+    .mono { font-family:'JetBrains Mono',monospace; font-size:12px; }
+    .pill-switch {
+      display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden;
+      margin-bottom:16px;
+    }
+    .pill-switch button {
+      border:none; background:transparent; color:var(--muted); padding:8px 16px;
+      font-family:inherit; cursor:pointer; font-size:13px;
+    }
+    .pill-switch button.on { background:#21262d; color:var(--accent); }
+    label { display:block; font-size:0.9375rem; font-weight:500; color:#d5d8dc; margin-bottom:6px; }
+    textarea, input, select {
+      width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border);
+      background:#0d1117; color:var(--text); font-family:inherit;
+    }
+    textarea { min-height:88px; }
+    pre.logbox {
+      background:#010409; border:1px solid var(--border); border-radius:10px;
+      padding:12px; max-height:280px; overflow:auto; font-size:11px; white-space:pre-wrap;
+      font-family:'JetBrains Mono',monospace; color:#c9d1d9;
+    }
+    .pillar-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .pillar-card {
+      border:1px solid var(--border); border-radius:10px; padding:14px;
+      font-size:13px; line-height:1.45;
+    }
+    .pillar-card h3 { margin:0 0 8px; font-size:13px; color:var(--accent); font-weight:600; }
+    table.simple { width:100%; border-collapse:collapse; font-size:13px; }
+    table.simple th, table.simple td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
+    table.simple thead th { color:var(--muted); font-weight:600; font-size:12px; }
+    .badge-env-ok { background:#23863633; color:var(--ok); }
+    .badge-env-err { background:#da363326; color:var(--bad); }
+    td.env-detail { font-size:12px; color:var(--muted); max-width:min(520px, 42vw); word-break:break-word; vertical-align:top; }
+    td.env-detail.is-err { color:#f85149; }
+    /* Explore Envs — WCAG-friendly contrast on Bootswatch Slate */
+    #view-explore { color: #e8edf4; }
+    #view-explore .explore-page { position:relative; }
+    #view-explore .explore-page::before {
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background:radial-gradient(900px 500px at 12% -8%, rgba(94, 163, 245, 0.14), transparent 55%),
+        radial-gradient(700px 420px at 88% 20%, rgba(167, 139, 250, 0.1), transparent 50%);
+      opacity:0.85;
+    }
+    #view-explore .explore-hero, #view-explore .explore-section { position:relative; z-index:1; }
+    #view-explore .explore-hero {
+      margin-bottom:22px; padding:22px 24px; border-radius:14px;
+      background: linear-gradient(145deg, #323941 0%, #252a31 55%, #1e2329 100%);
+      border:1px solid #5c6778;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    }
+    #view-explore .explore-hero h1 {
+      margin:0 0 10px; font-size:1.65rem; font-weight:800; letter-spacing:-0.02em;
+      color: #ffffff !important;
+    }
+    #view-explore .explore-hero p, #view-explore .explore-hero .explore-intro {
+      margin:0; max-width:720px; line-height:1.65; font-size:15px;
+      color: #d1dae6 !important;
+    }
+    #view-explore .explore-hero strong { color: #fff; font-weight:700; }
+    #view-explore .explore-section { margin-bottom:28px; }
+    #view-explore .explore-section-head {
+      display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px;
+      margin-bottom:12px;
+    }
+    #view-explore .explore-section-head h2 {
+      margin:0; font-size:1.35rem; font-weight:800; letter-spacing:-0.02em;
+      color: #ffffff !important;
+    }
+    #view-explore .explore-section-head .sub {
+      font-size:14px; color: #c5d0de !important; max-width:560px; line-height:1.55;
+    }
+    #view-explore .explore-panel {
+      border-radius:14px; border:1px solid #5c6778;
+      background: linear-gradient(180deg, #2f3640 0%, #262b32 100%);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+      overflow:hidden;
+    }
+    #view-explore .explore-panel-inner { padding:18px 20px 20px; }
+    #view-explore .explore-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+    #view-explore .explore-toolbar input[type="search"] {
+      max-width:340px; flex:1; min-width:180px;
+      border-radius:10px; padding:11px 14px;
+      background: #1a2028 !important;
+      color: #f8fafc !important;
+      border: 1px solid #64748b !important;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+    }
+    #view-explore .explore-toolbar input[type="search"]::placeholder {
+      color: #94a3b8 !important;
+      opacity: 1;
+    }
+    #view-explore .explore-meta {
+      font-size: 13px; color: #b8c5d4 !important; margin-top:6px; line-height:1.55;
+    }
+    #view-explore .env-table-wrap {
+      border-radius:10px; overflow:hidden;
+      border:1px solid #64748b;
+      background: #1a2028;
+    }
+    #view-explore table.env-table { width:100%; border-collapse:collapse; font-size:14px; color: #e8edf4; }
+    #view-explore table.env-table thead th {
+      text-align:left; padding:12px 14px; font-size:11px; font-weight:800;
+      text-transform:uppercase; letter-spacing:0.12em;
+      color: #f1f5f9 !important;
+      background: #252d38 !important;
+      border-bottom: 2px solid #64748b;
+    }
+    #view-explore table.env-table tbody td {
+      padding:12px 14px; border-bottom:1px solid #3d4756; vertical-align:middle;
+      color: #e8edf4 !important;
+    }
+    #view-explore table.env-table tbody tr { transition: background .12s ease; }
+    #view-explore table.env-table tbody tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+    #view-explore table.env-table tbody tr:hover { background: rgba(94, 163, 245, 0.12) !important; }
+    #view-explore table.env-table tbody tr:last-child td { border-bottom:none; }
+    #view-explore table.env-table td.env-name {
+      font-family:'JetBrains Mono',monospace; font-size:13px;
+      color: #f8fafc !important; font-weight:600;
+    }
+    #view-explore table.env-table td.env-dim {
+      font-family:'JetBrains Mono',monospace; font-size:13px;
+      color: #cbd5e1 !important; font-weight:500;
+    }
+    #view-explore table.env-table td.env-ready { width:110px; }
+    #view-explore .env-ready-pill {
+      display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700;
+      color: #0f172a !important; background: #4ade80; border:1px solid #22c55e;
+      padding:5px 12px; border-radius:999px;
+    }
+    #view-explore .env-ready-dot {
+      width:7px; height:7px; border-radius:50%; background: #14532d;
+      box-shadow: none;
+    }
+    #view-explore .error-msg { color: #fecaca !important; font-weight: 600; }
+    #view-explore .muted, #view-explore p.muted { color: #b8c5d4 !important; }
+    .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:11px; font-weight:600; }
+    .badge-CERTIFIED { background:#23863633; color:var(--ok); }
+    .badge-CONDITIONAL { background:#bb800926; color:var(--warn); }
+    .badge-FAILED { background:#da363326; color:var(--bad); }
+    .muted { color:#c8cdd3; font-size:0.9375rem; line-height:1.5; }
+    .btn-icon { background:none !important; border:none !important; color:var(--bad); padding:4px 8px; }
+    .btn-tiny { font-size:11px !important; padding:2px 8px !important; }
+    .wizard-panel { padding:16px 0; }
+    .step-indicator { display:flex; align-items:center; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+    .step-dot { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-family:'JetBrains Mono',monospace; font-size:13px; border:1px solid var(--border); }
+    .step-dot-active { background:#58a6ff; color:#041018; font-weight:700; border-color:#58a6ff; }
+    .step-dot-done { background:#3fb950; color:#041018; border-color:#3fb950; }
+    .step-dot-future { background:#21262d; color:var(--muted); }
+    .wizard-nav { display:flex; justify-content:space-between; margin-top:24px; align-items:center; flex-wrap:wrap; gap:8px; }
+    .helper { color:#cfd4da; font-size:1rem; line-height:1.55; margin-bottom:12px; }
+    .optional { color:#cfd4da; font-size:0.95rem; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:720px){ .two-col { grid-template-columns:1fr; } }
+    .obs-list { list-style:none; padding:0; margin:12px 0; }
+    .obs-card { display:flex; align-items:center; gap:8px; padding:8px; background:#161b22; border:1px solid var(--border); border-radius:6px; margin-bottom:6px; flex-wrap:wrap; }
+    .obs-name { font-weight:600; color:var(--text); flex:1; min-width:120px; }
+    .obs-type { color:var(--accent); font-size:12px; }
+    .obs-range { color:var(--muted); font-size:12px; }
+    .upload-zone { border:2px dashed var(--border); border-radius:8px; padding:24px; text-align:center; color:var(--muted); margin-top:8px; }
+    .upload-zone:hover { border-color:var(--accent); }
+    .upload-status { color:var(--ok); font-size:13px; margin-top:8px; }
+    .radio-group label { display:block; margin:8px 0; cursor:pointer; }
+    .toggle-group { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .toggle-btn { padding:8px 14px; border-radius:8px; border:1px solid var(--border); background:#0d1117; color:var(--muted); cursor:pointer; }
+    .toggle-active { background:#21262d !important; color:var(--accent) !important; border-color:var(--border); }
+    .review-card { background:#161b22; border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:16px; font-size:13px; line-height:1.5; }
+    .env-resolution-ok {
+      background:#1a2b1a; border:1px solid #3fb950; border-radius:8px;
+      padding:12px 16px; margin-bottom:16px; color:#e6edf3; font-size:14px;
+    }
+    .env-resolution-error {
+      background:#2b1a1a; border:1px solid #f85149; border-radius:8px;
+      padding:12px 16px; margin-bottom:16px; color:#f85149; font-size:14px;
+    }
+    .env-domain { color:#58a6ff; font-size:13px; }
+    .install-hint { color:#d29922; font-size:12px; }
+    .code-preview { font-size:11px; background:#010409; padding:8px;
+      border-radius:4px; max-height:200px; overflow-y:auto; white-space:pre-wrap; }
+    .env-resolution-loading { color:#8b949e; font-style:italic; }
+    .pillar-pills { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    @media(max-width:800px){ .pillar-pills { grid-template-columns:1fr; } }
+    .pillar-pill { padding:12px; border-radius:8px; border:1px solid var(--border); }
+    .pillar-pill.trigger { border-left:3px solid #d29922; }
+    .pillar-pill.bridge { border-left:3px solid #58a6ff; }
+    .pillar-pill.script { border-left:3px solid #bc8cff; }
+    .pillar-pill.proof { border-left:3px solid #3fb950; }
+    .pillar-name { font-weight:700; font-size:13px; display:block; margin-bottom:4px; color:var(--accent); }
+    .pillar-desc { color:var(--muted); font-size:12px; }
+    .est-time { color:var(--muted); font-size:13px; margin-top:8px; }
+    .error-msg { color:var(--bad); font-size:13px; margin-top:8px; }
+    .fsm-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:12px; background:#161b22; border-radius:8px; margin-bottom:16px; border:1px solid var(--border); }
+    .fsm-pill { padding:6px 10px; border-radius:20px; font-size:11px; font-family:'JetBrains Mono',monospace; white-space:nowrap; }
+    .fsm-done { background:#1a2b1a; color:var(--ok); border:1px solid var(--ok); }
+    .fsm-active { background:#1a2535; color:#58a6ff; border:1px solid #58a6ff; animation:pulseFsm 1.5s ease-in-out infinite; }
+    .fsm-future { background:#161b22; color:var(--muted); border:1px solid var(--border); }
+    .fsm-failed { background:#2b1a1a; color:var(--bad); border:1px solid var(--bad); }
+    .fsm-arrow { color:#30363d; padding:0 2px; }
+    @keyframes pulseFsm { 0%,100%{opacity:1} 50%{opacity:0.65} }
+    .monitor-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:900px){ .monitor-grid { grid-template-columns:1fr; } }
+    .monitor-col { background:#161b22; border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .event-timeline { max-height:280px; overflow-y:auto; font-size:12px; }
+    .event-row { display:flex; align-items:flex-start; gap:8px; padding:6px 0; border-bottom:1px solid #21262d; }
+    .event-ts { color:var(--muted); font-family:'JetBrains Mono',monospace; white-space:nowrap; font-size:11px; }
+    .event-dot { width:8px; height:8px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+    .event-detail { color:var(--text); flex:1; }
+    .log-tail { background:#010409; color:#8b949e; padding:10px; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:11px; max-height:280px; overflow-y:auto; white-space:pre-wrap; border:1px solid var(--border); }
+    .done-banner { background:#1a2b1a; border:1px solid var(--ok); border-radius:8px; padding:14px; display:none; flex-wrap:wrap; align-items:center; gap:12px; color:var(--ok); margin-top:16px; }
+    .failed-banner { background:#2b1a1a; border:1px solid var(--bad); border-radius:8px; padding:14px; display:none; flex-direction:column; flex-wrap:nowrap; gap:10px; color:#f0b4b4; margin-top:16px; align-items:stretch; }
+    .failed-banner-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .failed-llm-brief { margin:0; padding:10px 12px; background:#1a1212; border:1px solid #5c3232; border-radius:6px; color:#e6edf3; font-size:13px; white-space:pre-wrap; max-height:200px; overflow:auto; }
+    .cert-view { margin-top:20px; padding:18px; background:#161b22; border:1px solid var(--border); border-radius:10px; }
+    .verdict-badge { font-size:24px; font-weight:800; border:3px solid; border-radius:12px; padding:16px; text-align:center; margin-bottom:14px; font-family:'DM Sans',sans-serif; }
+    .verdict-reason-c { font-size:14px; font-weight:400; margin-top:8px; color:var(--text); }
+    .explanation-box { border-left:4px solid; padding:12px 16px; background:#0d1117; border-radius:0 8px 8px 0; margin-bottom:14px; line-height:1.6; }
+    .warning-box { background:#2b2200; border:1px solid #d29922; color:#d29922; padding:10px 14px; border-radius:6px; margin-bottom:14px; font-size:13px; }
+    .metrics-grid-cert { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+    @media(max-width:800px){ .metrics-grid-cert { grid-template-columns:1fr; } }
+    .metric-card { background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:10px; }
+    .metric-label { color:var(--muted); font-size:11px; margin-bottom:4px; }
+    .metric-value { font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700; color:var(--text); }
+    .pillar-grid-cert { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .pillar-card-c { background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:10px; font-size:12px; }
+    .cert-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .row-click { cursor:pointer; }
+    .row-click:hover { background:#161b22; }
+    .learning-status {
+      display:none; align-items:center; gap:12px; padding:10px 16px;
+      background:#161b22; border:1px solid #30363d; border-radius:8px; margin-bottom:12px;
+    }
+    .learning-indicator {
+      width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-size:18px; font-weight:700; flex-shrink:0;
+    }
+    .learning-indicator.improving { background:#1a2b1a; color:#3fb950; border:2px solid #3fb950; }
+    .learning-indicator.declining { background:#2b2200; color:#d29922; border:2px solid #d29922; }
+    .learning-indicator.stable { background:#1a2535; color:#58a6ff; border:2px solid #58a6ff; }
+    .learning-text { font-weight:600; font-size:1rem; min-width:180px; color:#ecf0f1 !important; }
+    .learning-stats { display:flex; align-items:center; gap:6px; font-size:0.9rem; color:#bdc3c7; flex-wrap:wrap; }
+    .learning-stats .stat strong { color:#e6edf3; font-family:'JetBrains Mono',monospace; }
+    .stat-sep { color:#30363d; }
+    /* Run monitor: LLM-TOC inner / outer coupling + live metrics (data from artifacts only) */
+    #run-dashboard-panel {
+      display:none; margin:16px 0 0; padding:0; border:none; border-radius:14px;
+      background:linear-gradient(145deg, #12161c 0%, #0d1117 45%, #0a1624 100%);
+      box-shadow:0 0 0 1px rgba(88,166,255,.12), 0 12px 40px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .rd-wrap { padding:18px 20px 20px; }
+    .rd-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .rd-title { margin:0; font-size:15px; font-weight:700; letter-spacing:-0.02em; color:#f0f6fc; }
+    .rd-sub { margin:4px 0 0; font-size:0.95rem; color:#cfd4da; line-height:1.55; max-width:720px; }
+    .rd-badge-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .rd-chip {
+      font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:600;
+      padding:4px 10px; border-radius:999px; letter-spacing:.04em;
+      background:rgba(88,166,255,.12); color:#79c0ff; border:1px solid rgba(88,166,255,.25);
+    }
+    .rd-chip.alt { background:rgba(188,140,255,.1); color:#d2a8ff; border-color:rgba(188,140,255,.28); }
+    .rd-loops { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+    @media(max-width:800px){ .rd-loops { grid-template-columns:1fr; } }
+    .rd-loop {
+      border-radius:10px; padding:14px 16px; font-size:0.95rem; line-height:1.55;
+      border:1px solid #444; background:rgba(30,35,40,.9);
+    }
+    .rd-loop h4 { margin:0 0 8px; font-size:0.75rem; text-transform:uppercase; letter-spacing:.1em; color:#aab0b8; font-weight:700; }
+    .rd-loop.inner { border-left:3px solid #3fb950; }
+    .rd-loop.outer { border-left:3px solid #d29922; }
+    .rd-loop p { margin:0; color:#e8eaed; }
+    .rd-metrics { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px; margin-bottom:14px; }
+    .rd-metric {
+      background:#0d1117; border:1px solid #21262d; border-radius:10px; padding:10px 12px;
+      min-height:72px; display:flex; flex-direction:column; justify-content:center;
+    }
+    .rd-metric .k { font-size:10px; color:#8b949e; text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px; }
+    .rd-metric .v { font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; color:#e6edf3; }
+    .rd-metric .v.mutedv { color:#6e7681; font-size:12px; font-weight:500; }
+    .rd-row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    @media(max-width:800px){ .rd-row2 { grid-template-columns:1fr; } }
+    .rd-card {
+      border-radius:10px; padding:12px 14px; border:1px solid #30363d; background:#161b22;
+      font-size:12px; line-height:1.55;
+    }
+    .rd-card h4 { margin:0 0 8px; font-size:12px; color:#58a6ff; font-weight:700; }
+    .rd-card dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; }
+    .rd-card dt { color:#8b949e; font-family:'JetBrains Mono',monospace; font-size:11px; }
+    .rd-card dd { margin:0; font-family:'JetBrains Mono',monospace; color:#e6edf3; }
+    .rd-details { margin-top:4px; border-radius:8px; border:1px solid #21262d; background:#010409; }
+    .rd-details summary {
+      cursor:pointer; padding:10px 12px; font-size:12px; font-weight:600; color:#8b949e;
+      list-style:none;
+    }
+    .rd-details summary::-webkit-details-marker { display:none; }
+    .rd-details pre { margin:0; padding:0 12px 12px; max-height:220px; overflow:auto; font-size:11px; color:#8b949e; }
+    .metrics-chart-wrap { position:relative; min-height:120px; }
+    #metrics-chart-empty {
+      display:none; padding:28px; text-align:center; color:#8b949e; font-size:13px;
+      border:1px dashed var(--border); border-radius:8px; margin-top:16px;
+    }
+    .timeline-section { margin-bottom:12px; }
+    .timeline-section-label { font-size:11px; color:#8b949e; text-transform:uppercase;
+      letter-spacing:.08em; margin-bottom:6px; }
+    .timeline-states { display:flex; flex-wrap:wrap; gap:4px; }
+    .timeline-state-chip { background:#161b22; border:1px solid #30363d; border-radius:12px;
+      padding:3px 8px; font-size:11px; }
+    .tsc-state { color:#e6edf3; font-weight:600; font-family:'JetBrains Mono',monospace; }
+    .tsc-time { color:#8b949e; margin-left:6px; }
+    .timeline-pillar { margin-bottom:10px; border-radius:6px; overflow:hidden; }
+    .pillar-active-section { background:#0d1117; border:1px solid #21262d; }
+    .pillar-inactive-section { background:#0a0e17; border:1px dashed #21262d; opacity:.6; }
+    .timeline-pillar-header { display:flex; align-items:center; gap:8px; padding:8px 10px;
+      border-left:3px solid; background:#161b22; }
+    .tph-icon { font-size:14px; }
+    .tph-name { font-weight:700; font-size:13px; flex:1; }
+    .tph-badge { font-size:11px; padding:2px 6px; border-radius:10px; }
+    .badge-active { background:rgba(63,185,80,.15); color:#3fb950; }
+    .badge-inactive { background:#161b22; color:#8b949e; }
+    .timeline-event-row { display:flex; align-items:flex-start; gap:8px;
+      padding:5px 10px 5px 14px; font-size:12px; border-bottom:1px solid #0d1117; }
+    .ter-time { color:#8b949e; font-family:'JetBrains Mono',monospace;
+      white-space:nowrap; font-size:11px; min-width:60px; }
+    .ter-dot { width:7px; height:7px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+    .ter-detail { color:#e6edf3; line-height:1.4; }
+    .pillar-pending { padding:6px 10px 6px 14px; font-size:12px; color:#8b949e; font-style:italic; }
+    .model-row { cursor:pointer; transition:background .1s; }
+    .model-row:hover { background:#161b22; }
+    .verdict-badge-sm { border:1px solid; border-radius:4px; padding:2px 6px;
+      font-size:11px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+    .td-env { color:#e6edf3; max-width:200px; }
+    .td-algo { color:#8b949e; }
+    .td-algo code { background:#161b22; padding:1px 5px; border-radius:3px;
+      font-size:11px; color:#58a6ff; }
+    .td-verdict { text-align:center; }
+    .td-date { color:#8b949e; font-size:12px; }
+    .td-actions { white-space:nowrap; }
+    .models-empty { text-align:center; color:#8b949e; padding:32px; }
+    .event-timeline.event-timeline-pillar { max-height:420px; }
+
+    /* All body copy pure white — no grey/black hierarchy text (badges / verdicts stay readable). */
+    body.text-body, body { color: #fff !important; }
+    .text-muted, .text-secondary, .text-body-secondary, .text-light-emphasis,
+    .text-white-50, .form-text { color: #fff !important; }
+    .text-dark { color: #fff !important; }
+    .text-primary, .text-info, .text-success, .text-warning, .text-danger { color: #fff !important; }
+    #view-about .text-warning, #view-about .text-success, #view-about .text-danger { color: #fff !important; }
+    .navbar-brand .brand-accent { color: #fff !important; font-weight: 800; }
+    .klt-navbar .nav-link, .klt-navbar .navbar-brand small { color: #fff !important; }
+    footer.border-top, footer.border-top strong { color: #fff !important; }
+    .muted, p.muted, .helper, .optional { color: #fff !important; }
+    label, .form-label { color: #fff !important; }
+    textarea, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select { color: #fff !important; }
+    textarea::placeholder, input::placeholder { color: #fff !important; opacity: 0.92; }
+    .btn-secondary { color: #fff !important; background-color: #444c56 !important; border-color: #6e7781 !important; }
+    .btn-outline-secondary { color: #fff !important; border-color: #8b949e !important; }
+    .pill-switch button { color: #fff !important; }
+    .pill-switch button.on { color: #fff !important; font-weight: 700; }
+    .badge.bg-success, .badge.bg-danger, .badge.bg-warning, .badge.bg-secondary,
+    .badge.bg-info, .badge.bg-primary, .badge.bg-dark,
+    .badge.text-bg-success, .badge.text-bg-danger, .badge.text-bg-warning,
+    .badge.text-bg-secondary { color: #fff !important; }
+    .badge-CERTIFIED, .badge-CONDITIONAL, .badge-FAILED { color: #fff !important; }
+    .badge-env-ok, .badge-env-err { color: #fff !important; }
+    .verdict-badge-sm, .verdict-badge { color: #fff !important; }
+    .verdict-reason-c { color: #fff !important; }
+    #view-home #recentRuns .klt-run-meta, #view-home #recentRuns .klt-run-algo { color: #fff !important; }
+    #view-home .home-stat-hint, #view-home .row.row-cols-md-4 .small { color: #fff !important; }
+    #view-home .lead.text-light, #view-home .text-light-emphasis { color: #fff !important; }
+    .about-lead { color: #fff !important; }
+    .step-dot-active, .step-dot-done { color: #fff !important; }
+    .step-dot-future { color: #fff !important; }
+    .pillar-desc, .est-time, .obs-range, .upload-zone, .toggle-btn { color: #fff !important; }
+    .pillar-name { color: #fff !important; }
+    .fsm-future { color: #fff !important; }
+    .event-ts, .event-detail, .log-tail, pre.logbox { color: #fff !important; }
+    .metric-label, .metric-value { color: #fff !important; }
+    .td-algo, .td-date, .td-algo code { color: #fff !important; }
+    .models-empty { color: #fff !important; }
+    .badge-inactive, .badge-active { color: #fff !important; }
+    .ter-time, .tsc-time, .timeline-section-label, .pillar-pending { color: #fff !important; }
+    .rd-sub, .rd-metric .k, .rd-metric .v, .rd-metric .v.mutedv, .rd-loop h4, .rd-loop p { color: #fff !important; }
+    .rd-details summary, .rd-details pre { color: #fff !important; }
+    #metrics-chart-empty { color: #fff !important; }
+    .learning-stats, .learning-stats .stat strong { color: #fff !important; }
+    #view-explore, #view-explore .explore-intro, #view-explore .sub,
+    #view-explore .explore-meta, #view-explore table.env-table tbody td,
+    #view-explore table.env-table td.env-dim, #view-explore .muted, #view-explore p.muted {
+      color: #fff !important;
+    }
+    #view-explore .explore-hero p { color: #fff !important; }
+    #view-explore .explore-toolbar input[type="search"]::placeholder { color: #fff !important; opacity: 0.9; }
+    #view-explore .env-ready-pill { color: #fff !important; }
+    table.simple thead th, td.env-detail { color: #fff !important; }
+    .surface-card h2 { color: #fff !important; }
+    .about-card h3 { color: #fff !important; }
+    .learning-text { color: #fff !important; }
+    .tph-name { color: #fff !important; }
+    .fsm-done, .fsm-active, .fsm-failed { color: #fff !important; }
+    .rd-chip, .rd-chip.alt { color: #fff !important; }
+    .rd-card dt, .rd-card dd { color: #fff !important; }
+    .env-resolution-loading { color: #fff !important; }
+    #view-home .home-step-num, .home-step-num { color: #fff !important; }
+    .learning-indicator { color: #fff !important; }
+    .done-banner, .failed-banner { color: #fff !important; }
+    .warning-box { color: #fff !important; }
+    .obs-type, .env-domain, .install-hint { color: #fff !important; }
+    .toggle-active { color: #fff !important; }
+    table.table thead th, table.table tbody td { color: #fff !important; }
+    .pillar-card h3, .rd-card h4 { color: #fff !important; }
+    .error-msg { color: #f85149 !important; }
+    .env-resolution-error { color: #f85149 !important; }
+    #view-explore .error-msg { color: #fecaca !important; }
+  </style>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body text-body">
+  <nav class="navbar navbar-expand-lg navbar-dark klt-navbar sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand fw-bold d-flex flex-column lh-sm py-1" href="#home" data-tab="home" id="nav-brand-home">
+        <span><span class="brand-accent">K-LLM-TOC</span> Platform</span>
+        <small class="text-secondary fw-normal" style="font-size:0.68rem; letter-spacing:0.02em;">Describe it · Train it · Own it</small>
+      </a>
+      <button class="navbar-toggler border border-light border-opacity-25" type="button" data-bs-toggle="collapse" data-bs-target="#kltMainNav" aria-controls="kltMainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="kltMainNav">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link active rounded px-lg-3" href="#home" data-tab="home"><i class="bi bi-house-door me-1"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link rounded px-lg-3" href="#build" data-tab="build"><i class="bi bi-hammer me-1"></i>Build</a></li>
+          <li class="nav-item"><a class="nav-link rounded px-lg-3" href="#models" data-tab="models"><i class="bi bi-collection me-1"></i>My Models</a></li>
+          <li class="nav-item"><a class="nav-link rounded px-lg-3" href="#explore" data-tab="explore"><i class="bi bi-grid-3x3-gap me-1"></i>Explore Envs</a></li>
+          <li class="nav-item"><a class="nav-link rounded px-lg-3" href="#about" data-tab="about"><i class="bi bi-journal-text me-1"></i>About</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="klt-main container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+    <section id="view-home" class="view active">
+      <div class="home-hero-band rounded-4 p-4 p-lg-5 mb-4">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-7">
+            <p class="text-uppercase small fw-bold text-primary mb-2 letter-spacing-1">Local RL studio</p>
+            <h1 class="display-5 fw-bold text-white mb-3 lh-sm">Turn a plain-English goal into a <span class="text-primary">trained agent</span> and a <span class="text-white-50">clear report</span>.</h1>
+            <p class="lead text-light mb-2" style="max-width:36rem;">
+              You describe the task. We run real reinforcement learning, then stress-test and summarize results so you know what the model can—and cannot—rely on.
+            </p>
+            <p class="text-light-emphasis mb-4 mb-lg-5" style="max-width:36rem; font-size:1rem;">
+              No account, no cloud lock-in: everything runs on <strong>this computer</strong>. Numbers below count runs saved in your local workspace.
+            </p>
+            <div class="d-flex flex-column flex-sm-row flex-wrap gap-3">
+              <div class="d-grid">
+                <button type="button" class="btn btn-primary btn-lg px-4 shadow" id="ctaWizard"><i class="bi bi-stars me-2"></i>Start with the guided wizard</button>
+                <span class="text-light-emphasis mt-2" style="font-size:0.95rem;">Best if you want questions, defaults, and a safe path step by step.</span>
+              </div>
+              <div class="d-grid">
+                <button type="button" class="btn btn-outline-light btn-lg px-4" id="ctaExpert"><i class="bi bi-sliders me-2"></i>Open expert controls</button>
+                <span class="text-light-emphasis mt-2" style="font-size:0.95rem;">Pick environment id, steps, and options directly—same engine underneath.</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card border-primary border-opacity-25 bg-dark bg-opacity-75 shadow h-100">
+              <div class="card-body p-4">
+                <h6 class="text-primary text-uppercase small fw-bold mb-3 letter-spacing-1">In one sentence</h6>
+                <p class="text-light mb-3 lh-lg" style="font-size:1rem;">
+                  <strong>Inner loop</strong> = the agent learns from trial and error in a simulator.<br/>
+                  <strong>Outer loop</strong> = when needed, an LLM proposes new challenges (using retrieval + saliency) so the agent is tested harder—not just trained longer.
+                </p>
+                <hr class="border-secondary my-3"/>
+                <ul class="list-unstyled mb-0 text-light-emphasis lh-lg" style="font-size:0.95rem;">
+                  <li class="mb-2 d-flex gap-2"><i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-1"></i><span>Works with common <strong>Gymnasium</strong> and <strong>PettingZoo</strong> setups when installed.</span></li>
+                  <li class="mb-2 d-flex gap-2"><i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-1"></i><span>Optional <strong>certification-style</strong> summary after training (verdict + metrics).</span></li>
+                  <li class="d-flex gap-2"><i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-1"></i><span>Designed around <strong>K–LLM–TOC</strong>: curriculum + knowledge, not “chat-only RL.”</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-2">
+        <div class="col-md-4">
+          <div class="d-flex gap-3 p-3 rounded-3 border border-secondary bg-dark bg-opacity-50 h-100">
+            <span class="home-step-num">1</span>
+            <div>
+              <div class="fw-semibold text-white">Describe</div>
+              <div class="small text-light-emphasis">What should the agent optimize? What does it see and do?</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex gap-3 p-3 rounded-3 border border-secondary bg-dark bg-opacity-50 h-100">
+            <span class="home-step-num">2</span>
+            <div>
+              <div class="fw-semibold text-white">Train</div>
+              <div class="text-light-emphasis" style="font-size:0.95rem;">We run RL until your step budget; you can watch live metrics and logs.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex gap-3 p-3 rounded-3 border border-secondary bg-dark bg-opacity-50 h-100">
+            <span class="home-step-num">3</span>
+            <div>
+              <div class="fw-semibold text-white">Report</div>
+              <div class="text-light-emphasis" style="font-size:0.95rem;">Download weights plus a readable summary of stress tests and robustness signals.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="home-stat-hint text-secondary mb-3">Live counters from this machine. <span class="text-muted">“Certified” counts runs whose stored verdict is CERTIFIED—criteria are in the report, not magic.</span></p>
+      <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+        <div class="col">
+          <div class="card h-100 border-secondary bg-dark shadow-sm text-center py-3">
+            <div class="card-body">
+              <div class="display-6 fw-bold text-primary font-mono mb-1" id="stat-total-models">—</div>
+              <div class="small text-uppercase text-secondary fw-semibold" style="letter-spacing:.06em;">Runs saved</div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card h-100 border-secondary bg-dark shadow-sm text-center py-3">
+            <div class="card-body">
+              <div class="display-6 fw-bold text-success font-mono mb-1" id="stat-certified">—</div>
+              <div class="small text-uppercase text-secondary fw-semibold" style="letter-spacing:.06em;">Marked certified</div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card h-100 border-secondary bg-dark shadow-sm text-center py-3">
+            <div class="card-body">
+              <div class="display-6 fw-bold text-warning font-mono mb-1" id="stat-active-jobs">—</div>
+              <div class="small text-uppercase text-secondary fw-semibold" style="letter-spacing:.06em;">Jobs in progress</div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card h-100 border-secondary bg-dark shadow-sm text-center py-3">
+            <div class="card-body">
+              <div class="display-6 fw-bold text-info font-mono mb-1" id="stat-env-types">—</div>
+              <div class="small text-uppercase text-secondary fw-semibold" style="letter-spacing:.06em;">Task labels seen</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="text-danger small mb-3" id="home-stats-err" style="display:none"></p>
+      <div class="surface-card border-secondary shadow-sm">
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-1">
+          <div>
+            <h2 class="mb-1 h4 text-white">Recent runs</h2>
+            <p class="text-light-emphasis mb-0" style="font-size:0.95rem;">Latest five from this PC. Open <strong>My Models</strong> for the full table, certificates, and downloads.</p>
+          </div>
+          <span class="badge rounded-pill bg-primary bg-opacity-25 text-primary border border-primary border-opacity-50">Last 5</span>
+        </div>
+        <div id="recentRuns" class="text-secondary small">Loading…</div>
+      </div>
+    </section>
+
+    <section id="view-build" class="view">
+      <div class="pill-switch mb-3">
+        <button type="button" id="modeWizard" class="on">Guided</button>
+        <button type="button" id="modeExpert">Expert</button>
+      </div>
+      <div id="panel-wizard">
+        <div class="surface-card">
+          <p class="muted" style="margin-top:0;">
+            Describe what you want in plain language. We <strong>prefer a real curated or Gymnasium env</strong> when one matches;
+            if none fits (or packages are missing), we <strong>have the coder LLM author a validated <span class="mono">gymnasium.Env</span></strong>.
+            Your trained policy is the <strong>good agent</strong>. After training, K-LLM-TOC runs automatically: attribution →
+            <strong>open knowledge</strong> (Wikipedia + arXiv by default) → LLM-written <strong>challenger script</strong> → PAC metrics — so results are grounded, not hand-waved.
+          </p>
+          <div class="step-indicator" id="wizard-step-indicator">
+            <span class="step-dot step-dot-active" id="step-indicator-1" title="Describe">1</span><span class="fsm-arrow">›</span>
+            <span class="step-dot step-dot-future" id="step-indicator-2">2</span><span class="fsm-arrow">›</span>
+            <span class="step-dot step-dot-future" id="step-indicator-3">3</span><span class="fsm-arrow">›</span>
+            <span class="step-dot step-dot-future" id="step-indicator-4">4</span><span class="fsm-arrow">›</span>
+            <span class="step-dot step-dot-future" id="step-indicator-5">5</span><span class="fsm-arrow">›</span>
+            <span class="step-dot step-dot-future" id="step-indicator-6">6</span><span class="fsm-arrow">›</span>
+            <span class="step-dot step-dot-future" id="step-indicator-7">7</span>
+          </div>
+
+          <div id="wizard-step-1" class="wizard-panel">
+            <h3 style="margin-top:0;">What is your agent trying to do?</h3>
+            <p class="helper">No special knowledge needed — describe the problem in everyday words.</p>
+            <div class="review-card" style="margin-bottom:14px;font-size:13px;line-height:1.5;">
+              <strong>How the platform uses your words</strong><br/>
+              <span class="muted">The <em>good agent</em> is the policy we train (PPO, or MAPPO if you pick multiple agents / a multi-agent env).
+              In PettingZoo tasks, other agents are trained in-environment. After training, the diagnostic pipeline may synthesize an extra <em>challenger</em> script from open sources — that is the K-LLM-TOC outer loop, not a replacement for RL.</span>
+            </div>
+            <textarea id="step1-desc" rows="4" placeholder="e.g. A traffic light controller that keeps cars moving safely"></textarea>
+            <div class="wizard-nav">
+              <span></span>
+              <button type="button" class="btn btn-primary" id="step1-next" disabled onclick="goToStep(2)">Next</button>
+            </div>
+          </div>
+
+          <div id="wizard-step-2" class="wizard-panel" style="display:none">
+            <h3>What does your agent observe?</h3>
+            <p class="helper">Add each signal or sensor reading the agent can use each moment.</p>
+            <div class="two-col" style="margin-bottom:8px;">
+              <input id="obs-name" placeholder="Name (e.g. queue_length)"/>
+              <select id="obs-type" onchange="renderObsTypeFields()">
+                <option value="continuous">Number</option>
+                <option value="discrete">Category</option>
+                <option value="image">Image</option>
+              </select>
+            </div>
+            <span id="obs-type-fields"><label class="muted">Range</label><input id="obs-low" type="number" value="-1" style="width:45%"/><input id="obs-high" type="number" value="1" style="width:45%"/></span>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-secondary" onclick="addObservation()">Add observation</button>
+              <button type="button" class="btn btn-outline-secondary" onclick="suggestObservations()">Show example observations</button>
+            </div>
+            <ul id="obs-list" class="obs-list"></ul>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-outline-secondary" onclick="goToStep(1)">Back</button>
+              <button type="button" class="btn btn-primary" id="step2-next" disabled onclick="goToStep(3)">Next</button>
+            </div>
+          </div>
+
+          <div id="wizard-step-3" class="wizard-panel" style="display:none">
+            <h3>What can your agent do?</h3>
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn toggle-active" id="act-toggle-discrete" onclick="setActionToggle('discrete')">Choose from a list</button>
+              <button type="button" class="toggle-btn" id="act-toggle-continuous" onclick="setActionToggle('continuous')">Continuous control</button>
+            </div>
+            <div id="act-discrete-panel">
+              <p class="helper">One action per line (up to 10).</p>
+              <textarea id="action-lines" rows="5" placeholder="go left&#10;go right&#10;stay"></textarea>
+            </div>
+            <div id="act-continuous-panel" style="display:none">
+              <label>Minimum <input type="number" id="act-min" value="-1"/></label>
+              <label style="margin-left:12px;">Maximum <input type="number" id="act-max" value="1"/></label>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-outline-secondary" onclick="goToStep(2)">Back</button>
+              <button type="button" class="btn btn-primary" onclick="goToStep(4)">Next</button>
+            </div>
+          </div>
+
+          <div id="wizard-step-4" class="wizard-panel" style="display:none">
+            <h3>What does success look like?</h3>
+            <div class="two-col">
+              <div><label>When is it going <strong>well</strong>?</label><textarea id="success-desc" rows="3" placeholder="Describe good outcomes"></textarea></div>
+              <div><label>When is it doing <strong>poorly</strong>?</label><textarea id="failure-desc" rows="3" placeholder="Describe bad outcomes"></textarea></div>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-outline-secondary" onclick="goToStep(3)">Back</button>
+              <button type="button" class="btn btn-primary" id="step4-next" disabled onclick="goToStep(5)">Next</button>
+            </div>
+          </div>
+
+          <div id="wizard-step-5" class="wizard-panel" style="display:none">
+            <h3>Do you have data to upload? <span class="optional">(optional)</span></h3>
+            <div class="radio-group">
+              <label><input type="radio" name="data-mode" value="none" checked onclick="showDataPanel('none')"/> No — train from scratch</label>
+              <label><input type="radio" name="data-mode" value="csv" onclick="showDataPanel('csv')"/> Yes — CSV sensor readings</label>
+              <label><input type="radio" name="data-mode" value="images" onclick="showDataPanel('images')"/> Yes — images in folders</label>
+            </div>
+            <div id="data-upload-zone" style="display:none;margin-top:12px;">
+              <div class="upload-zone" id="upload-drop-zone"
+                ondragover="event.preventDefault()"
+                ondrop="handleFileDrop(event)">
+                <p>Drop a file here or choose below.</p>
+                <input type="file" id="data-file-input" onchange="handleFileSelect(this.files[0])"/>
+              </div>
+              <p id="upload-status" class="upload-status"></p>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-outline-secondary" onclick="goToStep(4)">Back</button>
+              <button type="button" class="btn btn-primary" onclick="goToStep(6)">Next</button>
+            </div>
+          </div>
+
+          <div id="wizard-step-6" class="wizard-panel" style="display:none">
+            <h3>Episode length and agents</h3>
+            <p class="muted" style="margin-top:0;">
+              <strong>Episode length</strong> is how many env steps make one episode (one trajectory).
+              It is <strong>not</strong> total training length — that is set on the next screen.
+            </p>
+            <div class="config-row" style="flex-wrap:wrap;">
+              <label>Episode length <span id="ep-label" class="ep-label">Medium</span></label>
+              <input type="range" id="ep-length" min="10" max="10000" step="10" value="500" style="flex:1;min-width:200px;" oninput="updateEpLabel()"/>
+            </div>
+            <div class="radio-group">
+              <label><input type="radio" name="n-agents" value="1" checked onclick="showMultiAgentPanel(false)"/> One agent</label>
+              <label><input type="radio" name="n-agents" value="many" onclick="showMultiAgentPanel(true)"/> Multiple agents</label>
+            </div>
+            <div id="multi-agent-panel" style="display:none;">
+              <label>How many? <input type="number" id="n-agents-count" min="2" max="10" value="2"/></label>
+              <div id="agent-name-inputs" class="muted" style="margin-top:8px;">Names optional — defaults will be used.</div>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-outline-secondary" onclick="goToStep(5)">Back</button>
+              <button type="button" class="btn btn-primary" onclick="goToStep(7)">Next</button>
+            </div>
+          </div>
+
+          <div id="wizard-step-7" class="wizard-panel" style="display:none">
+            <h3>Review and launch</h3>
+            <label>Open knowledge for the Bridge (Level 3)</label>
+            <p class="muted" style="margin-top:0;margin-bottom:8px;">
+              Live retrieval from Wikipedia, arXiv, Semantic Scholar, and GitHub repository search (optional GitHub token via env for higher rate limits).
+            </p>
+            <div class="toggle-group" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px 16px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="ks-wikipedia" checked /> Wikipedia summaries
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="ks-arxiv" checked /> arXiv (Atom API)
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="ks-semantic" checked /> Semantic Scholar (Graph API)
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="ks-github" checked /> GitHub repos (REST search)
+              </label>
+            </div>
+            <label>Total training (environment steps)</label>
+            <input type="number" id="wizard-total-steps" min="100" max="2000000" step="1000" value="50000"/>
+            <p class="muted" style="margin-top:4px;">
+              PPO uses this many <span class="mono">env.step</span> calls total (not the same as episode length).
+              Very small values (e.g. 50) end almost immediately; try ~8k–50k to see the return curve move.
+            </p>
+            <div class="review-card" id="review-summary"></div>
+            <div id="env-resolution-status" class="env-resolution-status"></div>
+            <div class="kllm-preview">
+              <h4 style="margin:0 0 8px;">What happens during training</h4>
+              <div class="pillar-pills">
+                <div class="pillar-pill trigger"><span class="pillar-name">Trigger</span><span class="pillar-desc">We watch for failures and step in when needed.</span></div>
+                <div class="pillar-pill bridge"><span class="pillar-name">Bridge</span><span class="pillar-desc">We study what the agent focuses on and tune challenges.</span></div>
+                <div class="pillar-pill script"><span class="pillar-name">Script</span><span class="pillar-desc">We generate richer test scenarios automatically.</span></div>
+                <div class="pillar-pill proof"><span class="pillar-name">Proof</span><span class="pillar-desc">We report how robust the agent is with clear statistics.</span></div>
+              </div>
+            </div>
+            <p class="est-time" id="est-time"></p>
+            <p id="wizard-error" class="error-msg"></p>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-outline-secondary" onclick="goToStep(6)">Back</button>
+              <button type="button" class="btn btn-primary" id="wizard-launch-btn" onclick="launchWizardJob()">Start Training</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="panel-expert" style="display:none;">
+        <div class="surface-card">
+          <h2>Expert mode</h2>
+          <label>Gymnasium env ID</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="expertEnvId" value="CartPole-v1" style="flex:1;min-width:180px;"/>
+            <button type="button" class="btn btn-secondary" id="expertPreflightBtn">Check env</button>
+          </div>
+          <pre class="logbox mono" id="expertPreflightOut" style="display:none;margin-top:8px;font-size:11px;max-height:140px;overflow:auto;"></pre>
+          <label style="margin-top:10px;">Task goal (what “good” means)</label>
+          <textarea id="expertGoal" rows="2" placeholder="e.g. Swing the second link above a line; minimize steps / energy."></textarea>
+          <label style="margin-top:10px;">Observations (how you read the state vector)</label>
+          <textarea id="expertObsDesc" rows="2" placeholder="e.g. cos/sin of joint angles, angular velocities — which indices matter for balance."></textarea>
+          <label style="margin-top:10px;">Actions (what each control does)</label>
+          <textarea id="expertActDesc" rows="2" placeholder="e.g. Discrete 0/1 = torque on motor; or Box dims = torques on each joint."></textarea>
+          <label style="margin-top:10px;">Reward shaping intent (for Level-4 bonus <span class="mono">reward_fn</span>)</label>
+          <textarea id="expertRewardIntent" rows="3" placeholder="e.g. Small bonus when tip height increases; penalty for jerky torque. Additive only — must not fight env termination."></textarea>
+          <p class="muted" style="margin:4px 0 0;font-size:12px;">These fields are sent to the bridge LLM so codegen targets your intent instead of guessing from the env id alone.</p>
+          <label style="margin-top:10px;">Training steps (total <span class="mono">env.step</span> count)</label>
+          <input type="number" id="expertSteps" value="8000"/>
+          <label style="margin-top:10px;">Certification — min consecutive successful <strong>eval</strong> episodes</label>
+          <input type="number" id="expertCertMinConsecutive" value="0" min="0" max="5000" title="0 = off. If set (e.g. 50), certificate stays CONDITIONAL until the held-out eval shows that many successes in a row."/>
+          <p class="muted" style="margin:4px 0 0;font-size:12px;">0 = off. Example: <span class="mono">50</span> for “only certify after 50 straight eval successes.” Uses post-train PAC rollouts, not training UI spikes.</p>
+          <label style="margin-top:10px;">Post-train eval episodes (optional)</label>
+          <input type="number" id="expertNEval" value="" min="1" max="10000" placeholder="default 30"/>
+          <label style="margin-top:10px;">PAC failure threshold — episode fails if return &lt; this (optional)</label>
+          <input type="number" id="expertFailureThresh" value="" step="any" placeholder="leave blank for env defaults"/>
+          <p class="muted" style="margin:4px 0 0;font-size:12px;">Blank: FrozenLake uses success at return ≥ 1. Set explicitly for custom envs.</p>
+          <label style="margin-top:10px;">Red-team obs noise σ (single-agent stress)</label>
+          <input type="number" id="expertRedTeamNoise" value="0.05" min="0" max="10" step="0.005" title="Extra held-out PAC block with Gaussian noise on observations. Classic Gym is one-body; use PettingZoo for a true second-agent MAPPO adversary."/>
+          <p class="muted" style="margin:4px 0 0;font-size:12px;">0 = off. Default 0.05 runs a second eval under perturbed obs (see cert / level_6_pac_eval). Acrobot stuck at −500 usually means every episode timed out (−1/step × 500), not a broken chart.</p>
+          <label style="margin-top:10px;">Robustness MAPPO steps (0 = off)</label>
+          <input type="number" id="expertRobustMappoSteps" value="" min="0" max="5000000" placeholder="e.g. 25000 after Gym PPO+bridge"/>
+          <label style="margin-top:8px;">Robustness MAPPO domain id</label>
+          <input type="text" id="expertRobustDomain" value="" placeholder="default posg_simple_adversary (MPE adversary + good agents)"/>
+          <p class="muted" style="margin:4px 0 0;font-size:0.9rem;">If you enable a follow-up MARL phase, it runs as a separate curriculum after this job (no weight transfer from the Gym checkpoint).</p>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-primary" id="launchExpert">Start training</button>
+          </div>
+          <pre class="logbox mono" id="launchOut" style="margin-top:12px;"></pre>
+        </div>
+      </div>
+
+      <div id="job-monitor" style="display:none;margin-top:16px;">
+        <div class="surface-card">
+          <div class="fsm-row" id="fsm-states"></div>
+          <div id="run-dashboard-panel">
+            <div class="rd-wrap">
+              <div id="run-dashboard-body"></div>
+            </div>
+          </div>
+          <div class="monitor-grid">
+            <div class="monitor-col">
+              <h4 style="margin:0 0 8px;font-size:14px;">Training events</h4>
+              <div id="event-timeline" class="event-timeline event-timeline-pillar"></div>
+            </div>
+            <div class="monitor-col">
+              <h4 style="margin:0 0 8px;font-size:14px;">
+                Live log
+                <button type="button" class="btn btn-outline-secondary btn-tiny" id="pause-scroll-btn" onclick="togglePauseScroll()">Pause scroll</button>
+              </h4>
+              <pre id="log-tail" class="log-tail"></pre>
+            </div>
+          </div>
+          <div id="learning-status" class="learning-status" style="display:none">
+            <div id="learning-indicator" class="learning-indicator"></div>
+            <div id="learning-text" class="learning-text"></div>
+            <div id="learning-stats" class="learning-stats"></div>
+          </div>
+          <div class="metrics-chart-wrap">
+            <div id="metrics-chart-empty">Metrics will appear once training begins.</div>
+            <div id="metrics-chart" style="height:300px;margin-top:0;"></div>
+          </div>
+          <div style="text-align:right;margin-top:10px;">
+            <button type="button" id="cancel-btn" class="btn btn-danger" onclick="cancelJob()" style="display:none;">Cancel training</button>
+          </div>
+          <div id="done-banner" class="done-banner">
+            <span>Training complete. Your model is ready.</span>
+            <button type="button" class="btn btn-primary" onclick="viewCertificate(currentRunId)">View Certificate</button>
+            <button type="button" class="btn btn-secondary" onclick="downloadBundle(currentRunId)">Download Bundle</button>
+          </div>
+          <div id="failed-banner" class="failed-banner">
+            <div><strong>Training failed.</strong> <span id="failed-err-inline" class="text-muted small"></span></div>
+            <pre id="failed-llm-brief" class="failed-llm-brief" style="display:none"></pre>
+            <div class="failed-banner-actions">
+              <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('log-tail').scrollIntoView()">View Logs</button>
+              <button type="button" id="failed-resume-btn" class="btn btn-primary" style="display:none" onclick="resumeStudioTraining()">Resume training</button>
+              <button type="button" class="btn btn-secondary" onclick="resetWizard()">Try Again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-models" class="view">
+      <div class="surface-card">
+        <h2>My models</h2>
+        <p class="muted">Completed runs from your artifacts folder. Click a row to view certification.</p>
+        <p class="error-msg" id="models-load-err" style="display:none"></p>
+        <div id="modelsTable" class="table-responsive rounded border border-secondary overflow-hidden">
+          <table class="table table-dark table-hover table-sm align-middle mb-0 w-100">
+            <thead>
+              <tr>
+                <th>Environment</th>
+                <th>Algorithm</th>
+                <th>Verdict</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="models-tbody"></tbody>
+          </table>
+        </div>
+        <div id="cert-view" class="cert-view" style="display:none">
+          <h3 id="cert-view-title">Certification Report</h3>
+          <div id="cert-view-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-explore" class="view explore-page">
+      <div class="explore-hero">
+        <h1>Environment catalog</h1>
+        <p class="explore-intro mb-0">Browse simulators that <strong>passed a live preflight</strong> on this machine (instantiate, reset, valid observation and action spaces). Unsupported or optional-dependency environments are hidden so you only see what you can train against today.</p>
+      </div>
+
+      <div class="explore-section">
+        <div class="explore-section-head">
+          <h2>Gymnasium</h2>
+          <p class="sub">Single-agent and classic control tasks. Filter the registry, then we scan until the table is full of runnable ids.</p>
+        </div>
+        <div class="explore-panel">
+          <div class="explore-panel-inner">
+            <div class="explore-toolbar">
+              <input type="search" id="gymSearch" placeholder="Search (e.g. CartPole, LunarLander, FrozenLake)" autocomplete="off"/>
+              <button type="button" class="btn btn-secondary" id="gymExploreRefresh">Refresh</button>
+            </div>
+            <p id="gymExploreMeta" class="explore-meta">Loading…</p>
+            <div id="gymExploreTable"></div>
+            <div id="gymExploreErr" class="error-msg" style="display:none;margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="explore-section">
+        <div class="explore-section-head">
+          <h2>PettingZoo</h2>
+          <p class="sub">Multi-agent environments for cooperative / adversarial templates. Same preflight rule — only healthy entries appear.</p>
+        </div>
+        <div class="explore-panel">
+          <div class="explore-panel-inner">
+            <div class="explore-toolbar">
+              <input type="search" id="pzSearch" placeholder="Search (e.g. mpe, classic, butterfly)" autocomplete="off"/>
+              <button type="button" class="btn btn-secondary" id="pzExploreRefresh">Refresh</button>
+            </div>
+            <p id="pzExploreMeta" class="explore-meta">Loading…</p>
+            <div id="pzExploreTable"></div>
+            <div id="pzExploreErr" class="error-msg" style="display:none;margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-about" class="view">
+      <div class="home-hero-band rounded-4 p-4 p-lg-5 mb-4">
+        <h1 class="h2 fw-bold text-white mb-3">About this platform</h1>
+        <p class="about-lead mb-0" style="max-width:46rem;">
+          This app is a <strong>hands-on implementation</strong> of the <strong>LLM-TOC</strong> idea (LLM-driven Theory-of-Constraints style curriculum for RL), extended here as <strong>K–LLM–TOC</strong> with <strong>open retrieval</strong> and <strong>saliency</strong> so the curriculum stays tied to what your policy actually does—not generic chat.
+        </p>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+          <div class="surface-card about-card border-secondary h-100 shadow-sm">
+            <h3><i class="bi bi-lightning-charge-fill text-warning me-2"></i>What you do here (30 seconds)</h3>
+            <ol class="text-secondary ps-3 mb-0 lh-lg">
+              <li class="mb-2">Pick <strong>Guided</strong> or <strong>Expert</strong> and describe—or select—a decision task.</li>
+              <li class="mb-2">We <strong>train an agent</strong> with standard deep RL (PPO / MAPPO depending on setup).</li>
+              <li class="mb-2">When the pipeline runs, we may <strong>synthesize extra stress</strong> (e.g. challenger logic) using an LLM, <strong>grounded</strong> by retrieval and attribution.</li>
+              <li>You leave with <strong>weights</strong>, <strong>metrics</strong>, and often an <strong>HTML report</strong> that states outcomes in plain language.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="surface-card about-card border-secondary h-100 shadow-sm">
+            <h3><i class="bi bi-diagram-3-fill text-primary me-2"></i>The two loops (why “K–LLM–TOC”)</h3>
+            <p class="text-secondary lh-lg mb-2">
+              <strong class="text-success">Inner loop (RL):</strong> the simulator rolls forward; the learner collects experience and updates its policy many times per second of wall time. This is where competence is actually built.
+            </p>
+            <p class="text-secondary lh-lg mb-2">
+              <strong class="text-warning">Outer loop (LLM curriculum):</strong> when triggers fire, we summarize failures, pull in <strong>short knowledge snippets</strong> (e.g. encyclopedia-style text), use <strong>gradient-based saliency</strong> to anchor what matters in the observation, and ask an LLM to emit <strong>reviewed code</strong> that changes the challenge—not the core learner code path.
+            </p>
+            <p class="text-secondary lh-lg mb-0 small">
+              Together they form a <strong>closed loop</strong>: train → diagnose → inject new pressure → train again, with metrics that record <em>which phase</em> you were in so results stay auditable.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card about-card border-secondary mb-4 shadow-sm">
+        <h3><i class="bi bi-book-half text-info me-2"></i>LLM-TOC vs K–LLM–TOC (extension)</h3>
+        <p class="text-secondary lh-lg mb-3">
+          <strong>LLM-TOC</strong> names the pattern: treat curriculum design as a first-class process coordinated with RL, instead of hoping one long training run discovers every failure mode.
+        </p>
+        <p class="text-secondary lh-lg mb-0">
+          <strong>K–LLM–TOC</strong> adds two engineering commitments you can point to in demos: <strong>(1) Knowledge</strong>—retrieve concise external text before codegen so tactics are not purely hallucinated; <strong>(2) Saliency bridge</strong>—attribute which observation channels matter, then feed that into retrieval and constraints so the outer loop “sees” the policy, not only the prompt writer.
+        </p>
+      </div>
+
+      <h2 class="h4 text-white mb-3">Four pillars (how we group features)</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100 border-warning border-opacity-50 bg-dark">
+            <div class="card-body">
+              <h3 class="h6 text-warning text-uppercase small fw-bold letter-spacing-1">Trigger</h3>
+              <p class="text-secondary small mb-0 lh-lg">Detect when learning stalls, risk rises, or behaviour crosses a line worth pausing for—so we do not blindly burn compute.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100 border-primary border-opacity-50 bg-dark">
+            <div class="card-body">
+              <h3 class="h6 text-primary text-uppercase small fw-bold letter-spacing-1">Bridge</h3>
+              <p class="text-secondary small mb-0 lh-lg">Connect <strong>numbers in the network</strong> to <strong>words and sources</strong>: saliency highlights channels; retrieval supplies grounded snippets; constraints keep codegen inside the env contract.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100 border-secondary bg-dark" style="border-left:3px solid #bc8cff !important;">
+            <div class="card-body">
+              <h3 class="h6 text-uppercase small fw-bold letter-spacing-1 text-white">Script</h3>
+              <p class="text-secondary small mb-0 lh-lg">The assistant proposes <strong>executable</strong> challenger or shaping logic. It is validated before use so your run stays reproducible and safe.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+          <div class="card h-100 border-success border-opacity-50 bg-dark">
+            <div class="card-body">
+              <h3 class="h6 text-success text-uppercase small fw-bold letter-spacing-1">Proof</h3>
+              <p class="text-secondary small mb-0 lh-lg">After training, we surface <strong>honest metrics</strong> (returns, diversity, goal-style checks where defined, statistical readouts)—and a verdict style summary when certification data exists.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+          <div class="surface-card about-card border-secondary h-100 shadow-sm">
+            <h3><i class="bi bi-download me-2 text-primary"></i>What a finished run can include</h3>
+            <ul class="text-secondary ps-3 mb-0 lh-lg">
+              <li class="mb-2"><strong>Policy weights</strong> you can download and reuse.</li>
+              <li class="mb-2"><strong>Training metrics</strong> (losses, returns, etc.) for charts and debugging.</li>
+              <li class="mb-2"><strong>Pipeline artifacts</strong> from diagnostics when the job ran that path.</li>
+              <li>An <strong>HTML certificate view</strong> when certification was generated—read the verdict text; it is meant for humans.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="surface-card about-card border-secondary h-100 shadow-sm border-start border-danger border-opacity-50">
+            <h3><i class="bi bi-shield-exclamation me-2 text-danger"></i>What this is <em>not</em> (stay honest)</h3>
+            <ul class="text-secondary ps-3 mb-0 lh-lg">
+              <li class="mb-2">Not a guarantee of real-world safety—metrics are tied to <strong>simulators and declared thresholds</strong>.</li>
+              <li class="mb-2">Not “the LLM replaced RL”—the learner still needs real rollouts and gradients.</li>
+              <li class="mb-0">Optional packages (physics sims, Atari, etc.) may be missing on a minimal install—use <strong>Explore Envs</strong> to see what actually runs <strong>on your machine</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-secondary small mb-0">Questions map to tabs: <strong>Build</strong> starts work · <strong>My Models</strong> reviews outcomes · <strong>Explore Envs</strong> checks simulators · this page explains intent.</p>
+    </section>
+  </main>
+  <footer class="border-top border-secondary mt-auto py-3 bg-dark text-center text-secondary small">
+    <div class="container-fluid px-3">
+      <strong class="text-body-secondary">K–LLM–TOC</strong> — runs stay on this computer · inner loop = RL training · outer loop = grounded LLM curriculum when the pipeline runs it
+    </div>
+  </footer>
+
+  <script>
+    const wizardState = {
+      currentStep: 1,
+      totalSteps: 7,
+      desc: '',
+      observations: [],
+      actionType: 'discrete',
+      actionChoices: [],
+      actionMin: -1,
+      actionMax: 1,
+      successDesc: '',
+      failureDesc: '',
+      dataMode: 'none',
+      uploadId: null,
+      episodeLength: 500,
+      nAgents: 2,
+      agentNames: [],
+      knowledgeSources: ['wikipedia', 'arxiv', 'semantic_scholar', 'github'],
+    };
+
+    const FSM_STATES = [
+      'QUEUED','BUILDING_ENV','WARM_START','TRAINING',
+      'TRIGGERED','BRIDGING','INJECTING','OUTER_LOOP','ROBUSTNESS_MAPPO','EVALUATING','CERTIFYING','DONE'
+    ];
+    const PILLAR_COLORS = {trigger:'#d29922', bridge:'#58a6ff', script:'#bc8cff', proof:'#3fb950'};
+    let currentJobId = null;
+    let currentRunId = null;
+    let monitorInterval = null;
+    let metricsPollInterval = null;
+    let homeStatsTimer = null;
+    let currentFsmState = 'QUEUED';
+    let metricsPlotInitialized = false;
+    let lastMetricsCount = 0;
+    let pauseScroll = false;
+
+    async function api(path, opts) {
+      const r = await fetch(path, opts || {});
+      return r.json();
+    }
+    async function safeFetch(url, options) {
+      try {
+        const r = await fetch(url, options || {});
+        if (!r.ok) {
+          const text = await r.text();
+          throw new Error('HTTP ' + r.status + ': ' + text.slice(0, 200));
+        }
+        return await r.json();
+      } catch (e) {
+        console.error('Fetch failed: ' + url, e);
+        return null;
+      }
+    }
+    function unwrap(j) {
+      if (j && j.status === 'ok') return j.data;
+      return j;
+    }
+    function rollingMean(arr, window) {
+      return arr.map(function (_, i) {
+        var slice = arr.slice(Math.max(0, i - window + 1), i + 1);
+        return slice.reduce(function (a, b) { return a + b; }, 0) / slice.length;
+      });
+    }
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+    function setActiveTab(tabName) {
+      document.querySelectorAll('nav.navbar a[data-tab]').forEach(function (el) {
+        var on = el.getAttribute('data-tab') === tabName;
+        if (el.classList.contains('nav-link')) {
+          el.classList.toggle('active', on);
+        }
+        if (el.id === 'nav-brand-home') {
+          el.classList.toggle('text-primary', on);
+        }
+      });
+    }
+    function showTab(name) {
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      var el = document.getElementById('view-' + name);
+      if (el) el.classList.add('active');
+      setActiveTab(name);
+      if (name !== 'home' && homeStatsTimer) {
+        clearInterval(homeStatsTimer);
+        homeStatsTimer = null;
+      }
+      if (name === 'home') loadHomeStats();
+      if (name === 'models') loadModels();
+      if (name === 'explore') loadExplore();
+    }
+
+    async function loadHomeStats() {
+      var errEl = document.getElementById('home-stats-err');
+      if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+      try {
+        var runsResp = await safeFetch('/api/runs');
+        var jobsResp = await safeFetch('/api/studio/jobs');
+        var runs = (runsResp && runsResp.status === 'ok' && Array.isArray(runsResp.data)) ? runsResp.data : [];
+        var jobs = [];
+        if (jobsResp && jobsResp.status === 'ok' && Array.isArray(jobsResp.data)) jobs = jobsResp.data;
+        else if (Array.isArray(jobsResp)) jobs = jobsResp;
+
+        var certified = runs.filter(function (r) { return r.verdict === 'CERTIFIED'; }).length;
+        var total = runs.length;
+        var activeJobs = jobs.filter(function (j) {
+          var st = j.state || j.status || '';
+          return !['DONE', 'FAILED'].includes(st);
+        }).length;
+        var envTypes = {};
+        runs.forEach(function (r) {
+          var d = r.env_description || '';
+          if (d) envTypes[d.split('|')[0].trim().slice(0, 80)] = 1;
+        });
+
+        var sn = function (id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
+        sn('stat-total-models', String(total));
+        sn('stat-certified', String(certified));
+        sn('stat-active-jobs', String(activeJobs));
+        sn('stat-env-types', String(Object.keys(envTypes).length));
+
+        var box = document.getElementById('recentRuns');
+        if (box) {
+          box.innerHTML = '';
+          if (!runs.length) {
+            box.innerHTML = '<p class="text-secondary mb-0">No runs yet. Open <strong>Build</strong> and start a job—your first result will show up here.</p>';
+          } else {
+            function runTitle(r) {
+              var d = (r.env_description || r.env_id || r.algorithm || '').trim();
+              if (!d) d = 'Training run';
+              if (d.length > 64) d = d.slice(0, 61) + '…';
+              return d;
+            }
+            function shortId(rid) {
+              rid = String(rid || '');
+              if (rid.length <= 16) return rid;
+              return rid.slice(0, 10) + '…' + rid.slice(-6);
+            }
+            function verdictClass(v) {
+              if (v === 'CERTIFIED') return 'bg-success text-white';
+              if (v === 'CONDITIONAL') return 'bg-warning text-white';
+              if (v === 'FAILED') return 'bg-danger text-white';
+              if (v === 'INSUFFICIENT_DATA') return 'bg-secondary text-white';
+              return 'bg-dark border border-secondary text-white';
+            }
+            var wrap = document.createElement('div');
+            wrap.className = 'list-group list-group-flush mt-2';
+            runs.slice(0, 5).forEach(function (r) {
+              var row = document.createElement('div');
+              row.className = 'list-group-item d-flex flex-column flex-sm-row justify-content-between align-items-start gap-2';
+              var left = document.createElement('div');
+              left.className = 'pe-sm-2';
+              var t = document.createElement('div');
+              t.className = 'fw-semibold text-white';
+              t.textContent = runTitle(r);
+              var sub = document.createElement('div');
+              sub.className = 'small font-mono mt-1 klt-run-meta';
+              sub.textContent = 'Run ID · ' + shortId(r.run_id);
+              left.appendChild(t);
+              left.appendChild(sub);
+              row.appendChild(left);
+              var right = document.createElement('div');
+              right.className = 'd-flex flex-column align-items-sm-end gap-1 flex-shrink-0';
+              if (r.verdict) {
+                var b = document.createElement('span');
+                b.className = 'badge rounded-pill ' + verdictClass(r.verdict);
+                b.textContent = r.verdict.replace(/_/g, ' ');
+                right.appendChild(b);
+              }
+              var algo = document.createElement('span');
+              algo.className = 'klt-run-algo';
+              algo.textContent = (r.algorithm || 'RL').toUpperCase();
+              right.appendChild(algo);
+              row.appendChild(right);
+              wrap.appendChild(row);
+            });
+            box.appendChild(wrap);
+          }
+        }
+
+        if (homeStatsTimer) { clearInterval(homeStatsTimer); homeStatsTimer = null; }
+        if (activeJobs > 0) {
+          homeStatsTimer = setInterval(loadHomeStats, 10000);
+        }
+      } catch (e) {
+        if (errEl) {
+          errEl.style.display = 'block';
+          errEl.textContent = 'Could not load dashboard stats: ' + String(e.message || e);
+        }
+      }
+    }
+
+    async function loadCertificateChart(runId, containerId) {
+      var j = await safeFetch('/api/runs/' + encodeURIComponent(runId) + '/metrics');
+      if (!j || j.status !== 'ok') return;
+      var md = j.data;
+      var metrics = (md && md.metrics) ? md.metrics : [];
+      if (!metrics.length || !window.Plotly) return;
+
+      var episodes = metrics.map(function (m) { return m.episode != null ? m.episode : 0; });
+      var means = metrics.map(function (m) { return parseFloat(m.return_mean != null ? m.return_mean : 0); });
+      var stds = metrics.map(function (m) { return parseFloat(m.return_std != null ? m.return_std : 0); });
+
+      var el = document.getElementById(containerId);
+      if (!el) return;
+
+      Plotly.newPlot(el, [
+        {
+          x: episodes,
+          y: means.map(function (m, i) { return m + (stds[i] || 0); }),
+          type: 'scatter', mode: 'lines',
+          line: { color: 'rgba(88,166,255,0)', width: 0 },
+          showlegend: false, hoverinfo: 'skip'
+        },
+        {
+          x: episodes,
+          y: means.map(function (m, i) { return m - (stds[i] || 0); }),
+          type: 'scatter', mode: 'lines',
+          fill: 'tonexty', fillcolor: 'rgba(88,166,255,0.10)',
+          line: { color: 'rgba(88,166,255,0)', width: 0 },
+          showlegend: false, hoverinfo: 'skip'
+        },
+        {
+          x: episodes, y: means, type: 'scatter', mode: 'lines',
+          line: { color: '#58a6ff', width: 2 }, name: 'Return'
+        },
+        {
+          x: episodes, y: rollingMean(means, 20), type: 'scatter', mode: 'lines',
+          line: { color: '#3fb950', width: 2, dash: 'dot' }, name: 'Trend (20-ep)'
+        },
+      ], {
+        paper_bgcolor: '#0d1117', plot_bgcolor: '#0d1117',
+        font: { color: '#ffffff', family: 'JetBrains Mono, monospace', size: 10 },
+        xaxis: { title: 'Episode', gridcolor: '#21262d', zerolinecolor: '#30363d' },
+        yaxis: { title: 'Return', gridcolor: '#21262d', zerolinecolor: '#30363d' },
+        legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(22,27,34,0.8)',
+          bordercolor: '#30363d', borderwidth: 1 },
+        margin: { t: 8, r: 8, b: 40, l: 48 },
+        title: { text: 'Training History', font: { size: 13, color: '#ffffff' }, x: 0.5 },
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    async function loadModels() {
+      var tbody = document.getElementById('models-tbody');
+      var errBox = document.getElementById('models-load-err');
+      if (!tbody) return;
+      if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+
+      var j = await safeFetch('/api/runs');
+      if (!j) {
+        if (errBox) {
+          errBox.style.display = 'block';
+          errBox.textContent = 'Could not load runs. Check the API and try again.';
+        }
+        tbody.innerHTML = '';
+        return;
+      }
+      var runs = (j.status === 'ok' && Array.isArray(j.data)) ? j.data : [];
+      if (!runs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="models-empty">No trained models yet. Go to <strong>Build</strong> to train your first agent.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = runs.map(function (run) {
+        var verdictColor = {
+          CERTIFIED: '#3fb950', CONDITIONAL: '#d29922',
+          INSUFFICIENT_DATA: '#58a6ff', FAILED: '#f85149'
+        }[run.verdict] || '#8b949e';
+
+        var verdictBadge = run.verdict
+          ? '<span class="verdict-badge-sm" style="border-color:' + verdictColor + '">' + run.verdict + '</span>'
+          : '<span class="verdict-badge-sm" style="border-color:#ffffff">—</span>';
+
+        var date = run.created_at
+          ? new Date(run.created_at).toLocaleDateString()
+          : '—';
+
+        var desc = run.env_description || run.env_id || 'Unknown env';
+        var envName = desc.length > 40 ? desc.slice(0, 40) + '…' : desc;
+
+        var rid = String(run.run_id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return '<tr class="model-row" onclick="viewCertificate(\'' + rid + '\')">' +
+          '<td class="td-env">' + escHtml(envName) + '</td>' +
+          '<td class="td-algo"><code>' + escHtml(run.algorithm || 'PPO') + '</code></td>' +
+          '<td class="td-verdict">' + verdictBadge + '</td>' +
+          '<td class="td-date">' + escHtml(date) + '</td>' +
+          '<td class="td-actions" onclick="event.stopPropagation()">' +
+          '<button type="button" class="btn btn-outline-secondary btn-tiny" onclick="viewCertificate(\'' + rid + '\')">View</button> ' +
+          '<button type="button" class="btn btn-outline-secondary btn-tiny" onclick="downloadBundle(\'' + rid + '\')">↓ Bundle</button>' +
+          '</td></tr>';
+      }).join('');
+    }
+
+    async function viewCertificate(runId) {
+      var r = await fetch('/api/runs/' + encodeURIComponent(runId) + '/certification');
+      if (!r.ok) {
+        alert('No certification found for this run.');
+        return;
+      }
+      var j = await r.json();
+      var cert = unwrap(j);
+      if (!cert) return;
+
+      var verdictColors = {
+        CERTIFIED:'#3fb950', CONDITIONAL:'#d29922',
+        INSUFFICIENT_DATA:'#58a6ff', FAILED:'#f85149'
+      };
+      var color = verdictColors[cert.verdict] || '#8b949e';
+
+      var chartId = 'cert-chart-' + runId.replace(/-/g, '');
+
+      document.getElementById('cert-view-body').innerHTML =
+    '<div class="verdict-badge" style="border-color:' + color + '">' +
+      cert.verdict +
+      '<div class="verdict-reason-c">' + (cert.verdict_reason || '') + '</div>' +
+    '</div>' +
+
+    '<div class="explanation-box" style="border-left-color:' + color + '">' +
+      (cert.human_explanation || '') +
+    '</div>' +
+
+    (cert.pac_warning ? '<div class="warning-box">' + cert.pac_warning + '</div>' : '') +
+
+    '<div class="metrics-grid-cert">' +
+      '<div class="metric-card">' +
+        '<div class="metric-label">Success rate in testing</div>' +
+        '<div class="metric-value">' + ((1-(cert.empirical_failure_rate||0))*100).toFixed(1) + '%</div>' +
+      '</div>' +
+      '<div class="metric-card">' +
+        '<div class="metric-label">Statistical confidence</div>' +
+        '<div class="metric-value">' + ((1-(cert.hoeffding_upper_bound||0))*100).toFixed(0) + '%</div>' +
+      '</div>' +
+      '<div class="metric-card">' +
+        '<div class="metric-label">Cross-scenario robustness</div>' +
+        '<div class="metric-value">' + (cert.zsc != null ? Number(cert.zsc).toFixed(3) : 'N/A') + '</div>' +
+      '</div>' +
+      '<div class="metric-card">' +
+        '<div class="metric-label">Behavior diversity score</div>' +
+        '<div class="metric-value">' + (cert.sdi != null ? Number(cert.sdi).toFixed(3) : 'N/A') + '</div>' +
+      '</div>' +
+      '<div class="metric-card">' +
+        '<div class="metric-label">Training episodes</div>' +
+        '<div class="metric-value">' + cert.total_episodes + '</div>' +
+      '</div>' +
+      '<div class="metric-card">' +
+        '<div class="metric-label">Converged at episode</div>' +
+        '<div class="metric-value">' + (cert.convergence_episode || 'Not reached') + '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div id="' + chartId + '" style="height:250px;margin:16px 0"></div>' +
+
+    '<div class="pillar-grid-cert">' +
+      ['trigger','bridge','script','proof'].map(function (p) {
+        var pd = (cert.kllm_mapping && cert.kllm_mapping.pillars) ? cert.kllm_mapping.pillars[p] : {};
+        var active = pd && (pd.active === true || pd.active === 'true');
+        return '<div class="pillar-card-c">' +
+          '<div class="pillar-name">' + p.charAt(0).toUpperCase()+p.slice(1) + '</div>' +
+          '<div class="pillar-active">' + (active ? '✓ Active' : '— Inactive') + '</div>' +
+          '<div class="pillar-desc">' + escHtml(pd.description || '') + '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>' +
+
+    '<div class="cert-actions">' +
+      '<button type="button" class="btn btn-primary" onclick="window.open(\'/api/runs/' + encodeURIComponent(runId) + '/certification/html\')">' +
+        'View Full Certificate' +
+      '</button>' +
+      '<button type="button" class="btn btn-secondary" onclick="downloadBundle(\'' + String(runId).replace(/'/g, "\\'") + '\')">' +
+        'Download Everything' +
+      '</button>' +
+    '</div>';
+
+      document.getElementById('cert-view').style.display = 'block';
+      document.getElementById('cert-view').scrollIntoView({behavior:'smooth'});
+      loadCertificateChart(runId, chartId);
+    }
+
+    function goToStep(n) {
+      if (n < 1 || n > wizardState.totalSteps) return;
+      wizardState.currentStep = n;
+      renderWizard();
+    }
+
+    function renderWizard() {
+      for (let i = 1; i <= wizardState.totalSteps; i++) {
+        const el = document.getElementById('step-indicator-' + i);
+        if (!el) continue;
+        el.className = i === wizardState.currentStep
+          ? 'step-dot step-dot-active'
+          : i < wizardState.currentStep
+            ? 'step-dot step-dot-done'
+            : 'step-dot step-dot-future';
+        el.onclick = i < wizardState.currentStep ? () => goToStep(i) : null;
+        el.style.cursor = i < wizardState.currentStep ? 'pointer' : 'default';
+      }
+      for (let i = 1; i <= wizardState.totalSteps; i++) {
+        const panel = document.getElementById('wizard-step-' + i);
+        if (panel) panel.style.display = i === wizardState.currentStep ? 'block' : 'none';
+      }
+      if (wizardState.currentStep === 7) {
+        const kw = document.getElementById('ks-wikipedia');
+        const ka = document.getElementById('ks-arxiv');
+        const ks = document.getElementById('ks-semantic');
+        const kg = document.getElementById('ks-github');
+        if (kw) kw.checked = wizardState.knowledgeSources.includes('wikipedia');
+        if (ka) ka.checked = wizardState.knowledgeSources.includes('arxiv');
+        if (ks) ks.checked = wizardState.knowledgeSources.includes('semantic_scholar');
+        if (kg) kg.checked = wizardState.knowledgeSources.includes('github');
+        renderReviewSummary();
+        previewEnvForReview();
+      }
+    }
+
+    function buildWizardSpecFromState() {
+      const observations = wizardState.observations.map(o => ({
+        name: o.name,
+        type: o.type === 'image' ? 'image' : o.type === 'discrete' ? 'discrete' : 'continuous',
+        low: o.low ?? -1.0,
+        high: o.high ?? 1.0,
+        n_values: o.nValues ?? 2,
+      }));
+
+      if (wizardState.actionType === 'discrete') {
+        wizardState.actionChoices = parseActionChoicesFromUI();
+      }
+      let actions;
+      if (wizardState.actionType === 'discrete') {
+        const n = Math.max(2, wizardState.actionChoices.length || 2);
+        actions = { type: 'discrete', n, low: -1, high: 1, shape: [1] };
+      } else {
+        const mn = parseFloat(document.getElementById('act-min').value) || -1;
+        const mx = parseFloat(document.getElementById('act-max').value) || 1;
+        wizardState.actionMin = mn;
+        wizardState.actionMax = mx;
+        actions = { type: 'continuous', n: 2, low: mn, high: mx, shape: [1] };
+      }
+
+      const ks = [];
+      const kw = document.getElementById('ks-wikipedia');
+      const ka = document.getElementById('ks-arxiv');
+      const ksem = document.getElementById('ks-semantic');
+      const kg = document.getElementById('ks-github');
+      if (kw && kw.checked) ks.push('wikipedia');
+      if (ka && ka.checked) ks.push('arxiv');
+      if (ksem && ksem.checked) ks.push('semantic_scholar');
+      if (kg && kg.checked) ks.push('github');
+      wizardState.knowledgeSources = ks.length ? ks : ['wikipedia', 'arxiv', 'semantic_scholar', 'github'];
+
+      return {
+        agent_description: wizardState.desc.trim(),
+        observations,
+        actions,
+        success_description: wizardState.successDesc.trim() || 'The agent meets its goals.',
+        failure_description: wizardState.failureDesc.trim() || 'The agent misses its goals.',
+        episode_length: wizardState.episodeLength,
+        n_agents: wizardState.nAgents,
+        agent_names: wizardState.agentNames,
+        dataset_upload_id: wizardState.uploadId,
+        knowledge_sources: wizardState.knowledgeSources,
+      };
+    }
+
+    async function previewEnvForReview() {
+      const reviewEl = document.getElementById('env-resolution-status');
+      const launchBtn = document.getElementById('wizard-launch-btn');
+      if (!reviewEl || !launchBtn) return;
+      reviewEl.innerHTML = '<span class="env-resolution-loading">Checking environment…</span>';
+      launchBtn.disabled = true;
+
+      const spec = buildWizardSpecFromState();
+      try {
+        const raw = await api('/api/wizard/preview_env', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(spec),
+        });
+        const d = unwrap(raw);
+        if (!d || raw.status !== 'ok') {
+          reviewEl.innerHTML = '<div class="env-resolution-error">Unexpected response from server.</div>';
+          launchBtn.disabled = true;
+          return;
+        }
+
+        if (!d.valid) {
+          const msg = (d.errors && d.errors[0]) ? d.errors[0] : 'Unknown error';
+          reviewEl.innerHTML =
+            '<div class="env-resolution-error">✗ Could not build environment: ' + escHtml(msg) +
+            '<br>Please go back and refine your description, or use Expert mode.</div>';
+          launchBtn.disabled = true;
+          return;
+        }
+
+        if (d.env_source === 'curated') {
+          const hint = d.install_hint
+            ? '<br><span class="install-hint">Requires: <code>' + escHtml(d.install_hint) + '</code></span>'
+            : '';
+          const notes = d.env_notes ? '<br><em>' + escHtml(d.env_notes) + '</em>' : '';
+          reviewEl.innerHTML =
+            '<div class="env-resolution-ok">✓ <strong>Real environment found:</strong> ' + escHtml(d.curated_env_id || '') +
+            '<br><span class="env-domain">' + escHtml(d.curated_domain || '') + '</span>' +
+            notes + hint +
+            '<br>Observation dimensions: ' + escHtml(String(d.obs_dim)) + ' &nbsp;|&nbsp; Actions: ' + escHtml(String(d.act_dim)) +
+            '</div>';
+        } else {
+          const prev = d.preview_code || '';
+          const preBlock = prev
+            ? '<details style="margin-top:8px;"><summary>View generated code (first 30 lines)</summary>' +
+              '<pre class="code-preview">' + escHtml(prev.split('\n').slice(0, 30).join('\n')) + '</pre></details>'
+            : '';
+          reviewEl.innerHTML =
+            '<div class="env-resolution-ok">✓ <strong>Custom environment generated</strong> for your description' +
+            '<br>Observation dimensions: ' + escHtml(String(d.obs_dim)) + ' &nbsp;|&nbsp; Actions: ' + escHtml(String(d.act_dim)) +
+            '</div>' + preBlock;
+        }
+        launchBtn.disabled = false;
+      } catch (e) {
+        reviewEl.innerHTML =
+          '<div class="env-resolution-error">Network error: ' + escHtml(e.message || String(e)) + '</div>';
+        launchBtn.disabled = true;
+      }
+    }
+
+    function renderReviewSummary() {
+      const el = document.getElementById('review-summary');
+      if (!el) return;
+      const lines = wizardState.observations.map(o =>
+        `<div><span class="mono">${o.name}</span> (${o.type})</div>`
+      ).join('');
+      el.innerHTML = `
+        <div><strong>Goal</strong><div class="muted">${wizardState.desc || '—'}</div></div>
+        <div style="margin-top:10px;"><strong>Observations</strong>${lines || '<div class="muted">—</div>'}</div>
+        <div style="margin-top:10px;"><strong>Actions</strong><div class="muted">${wizardState.actionType === 'discrete' ? (wizardState.actionChoices.join(', ') || 'default list') : `continuous [${wizardState.actionMin}, ${wizardState.actionMax}]`}</div></div>
+        <div style="margin-top:10px;"><strong>Episode length</strong> ${wizardState.episodeLength} · <strong>Agents</strong> ${wizardState.nAgents}</div>
+      `;
+      const est = document.getElementById('est-time');
+      if (est) est.textContent = 'Estimated wall time depends on episode length and hardware — progress appears in the monitor below.';
+    }
+
+    function renderObsTypeFields() {
+      const t = document.getElementById('obs-type').value;
+      const wrap = document.getElementById('obs-type-fields');
+      if (!wrap) return;
+      if (t === 'continuous') {
+        wrap.innerHTML = '<label class="muted">Range</label><input id="obs-low" type="number" value="-1" style="width:45%"/><input id="obs-high" type="number" value="1" style="width:45%"/>';
+      } else if (t === 'discrete') {
+        wrap.innerHTML = '<label class="muted">Categories</label><input id="obs-n" type="number" min="2" value="2" style="width:120px"/>';
+      } else {
+        wrap.innerHTML = '<span class="muted">Raster images — bounds not required.</span>';
+      }
+    }
+
+    function addObservation() {
+      const nameEl = document.getElementById('obs-name');
+      const type = document.getElementById('obs-type').value;
+      const name = nameEl ? nameEl.value.trim() : '';
+      if (!name) { alert('Please enter a name for this observation.'); return; }
+      const obs = { name, type };
+      if (type === 'continuous') {
+        const lo = document.getElementById('obs-low');
+        const hi = document.getElementById('obs-high');
+        obs.low = lo ? parseFloat(lo.value) : -1;
+        obs.high = hi ? parseFloat(hi.value) : 1;
+      } else if (type === 'discrete') {
+        const nn = document.getElementById('obs-n');
+        obs.nValues = nn ? parseInt(nn.value, 10) || 2 : 2;
+      }
+      wizardState.observations.push(obs);
+      renderObsList();
+      if (nameEl) nameEl.value = '';
+    }
+
+    function removeObservation(idx) {
+      wizardState.observations.splice(idx, 1);
+      renderObsList();
+    }
+
+    function renderObsList() {
+      const ul = document.getElementById('obs-list');
+      if (!ul) return;
+      ul.innerHTML = wizardState.observations.map((o, i) =>
+        `<li class="obs-card">
+           <span class="obs-name">${o.name}</span>
+           <span class="obs-type">${o.type}</span>
+           ${o.type === 'continuous' ? `<span class="obs-range">[${o.low}, ${o.high}]</span>` : ''}
+           ${o.type === 'discrete' ? `<span class="obs-range">${o.nValues} values</span>` : ''}
+           <button type="button" class="btn-icon" onclick="removeObservation(${i})">✕</button>
+         </li>`
+      ).join('');
+      const nextBtn = document.getElementById('step2-next');
+      if (nextBtn) nextBtn.disabled = wizardState.observations.length === 0;
+    }
+
+    function suggestObservations() {
+      const desc = wizardState.desc.toLowerCase();
+      let suggestions = [];
+      if (desc.includes('traffic') || desc.includes('signal') || desc.includes('light')) {
+        suggestions = [
+          {name:'queue_length', type:'continuous', low:0, high:100},
+          {name:'waiting_time', type:'continuous', low:0, high:300},
+          {name:'current_phase', type:'discrete', nValues:4},
+        ];
+      } else if (desc.includes('robot') || desc.includes('arm') || desc.includes('joint')) {
+        suggestions = [
+          {name:'joint_angle', type:'continuous', low:-3.14, high:3.14},
+          {name:'joint_velocity', type:'continuous', low:-10, high:10},
+          {name:'target_distance', type:'continuous', low:0, high:5},
+        ];
+      } else if (desc.includes('stock') || desc.includes('trade') || desc.includes('portfolio')) {
+        suggestions = [
+          {name:'price', type:'continuous', low:0, high:1000},
+          {name:'volume', type:'continuous', low:0, high:1e7},
+          {name:'momentum', type:'continuous', low:-1, high:1},
+        ];
+      } else {
+        suggestions = [
+          {name:'sensor_1', type:'continuous', low:-1, high:1},
+          {name:'sensor_2', type:'continuous', low:-1, high:1},
+          {name:'state_flag', type:'discrete', nValues:2},
+        ];
+      }
+      wizardState.observations = wizardState.observations.concat(suggestions);
+      renderObsList();
+    }
+
+    function setActionToggle(mode) {
+      wizardState.actionType = mode;
+      document.getElementById('act-toggle-discrete').classList.toggle('toggle-active', mode === 'discrete');
+      document.getElementById('act-toggle-continuous').classList.toggle('toggle-active', mode === 'continuous');
+      document.getElementById('act-discrete-panel').style.display = mode === 'discrete' ? 'block' : 'none';
+      document.getElementById('act-continuous-panel').style.display = mode === 'continuous' ? 'block' : 'none';
+    }
+
+    function parseActionChoicesFromUI() {
+      const ta = document.getElementById('action-lines');
+      if (!ta) return [];
+      return ta.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 10);
+    }
+
+    function checkStep4Next() {
+      const s = document.getElementById('success-desc');
+      const f = document.getElementById('failure-desc');
+      wizardState.successDesc = s ? s.value.trim() : '';
+      wizardState.failureDesc = f ? f.value.trim() : '';
+      const btn = document.getElementById('step4-next');
+      if (btn) btn.disabled = wizardState.successDesc.length < 4 || wizardState.failureDesc.length < 4;
+    }
+
+    function showDataPanel(mode) {
+      wizardState.dataMode = mode;
+      const z = document.getElementById('data-upload-zone');
+      if (z) z.style.display = mode === 'none' ? 'none' : 'block';
+      const st = document.getElementById('upload-status');
+      if (st) st.textContent = '';
+    }
+
+    async function uploadCSV(file) {
+      const fd = new FormData();
+      fd.append('file', file);
+      const r = await fetch('/api/upload/dataset_tabular', {method:'POST', body: fd});
+      const j = await r.json();
+      const d = unwrap(j);
+      const st = document.getElementById('upload-status');
+      if (j.status === 'ok' && d) {
+        wizardState.uploadId = d.upload_id;
+        st.textContent = `✓ Uploaded ${d.n_rows} rows × ${d.n_cols} columns`;
+      } else {
+        st.textContent = 'Error: ' + (j.error_msg || 'upload failed');
+      }
+    }
+
+    async function uploadImages(file) {
+      const taskSpec = {task:'classification', reward_shaping:'correct classification', episode_length:100};
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('task_spec', JSON.stringify(taskSpec));
+      const r = await fetch('/api/upload/dataset', {method:'POST', body: fd});
+      const j = await r.json();
+      const d = unwrap(j);
+      const st = document.getElementById('upload-status');
+      if (j.status === 'ok' && d) {
+        wizardState.uploadId = d.upload_id;
+        st.textContent = `✓ Uploaded ${d.n_images} images in ${d.n_classes} classes. Feature extraction in progress…`;
+        pollUploadStatus(d.upload_id);
+      } else {
+        st.textContent = 'Error: ' + (j.error_msg || 'upload failed');
+      }
+    }
+
+    function pollUploadStatus(uploadId) {
+      const interval = setInterval(async () => {
+        const r = await fetch(`/api/upload/${encodeURIComponent(uploadId)}/status`);
+        const j = await r.json();
+        const d = unwrap(j);
+        const st = document.getElementById('upload-status');
+        if (!d) return;
+        const s = d.status;
+        if (s === 'ready') {
+          st.textContent = '✓ Feature extraction complete. Ready to train.';
+          clearInterval(interval);
+        } else if (s === 'failed') {
+          st.textContent = 'Feature extraction failed: ' + (d.error || '');
+          clearInterval(interval);
+        }
+      }, 3000);
+    }
+
+    function handleFileDrop(ev) {
+      ev.preventDefault();
+      const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      handleFileSelect(f);
+    }
+
+    function handleFileSelect(file) {
+      if (!file) return;
+      if (wizardState.dataMode === 'csv') uploadCSV(file);
+      else if (wizardState.dataMode === 'images') uploadImages(file);
+    }
+
+    function updateEpLabel() {
+      const sl = document.getElementById('ep-length');
+      const lb = document.getElementById('ep-label');
+      if (!sl || !lb) return;
+      wizardState.episodeLength = parseInt(sl.value, 10);
+      const v = wizardState.episodeLength;
+      let tag = 'Long';
+      if (v < 300) tag = 'Short';
+      else if (v < 2000) tag = 'Medium';
+      lb.textContent = tag + ' (' + v + ' steps)';
+    }
+
+    function showMultiAgentPanel(show) {
+      const p = document.getElementById('multi-agent-panel');
+      if (p) p.style.display = show ? 'block' : 'none';
+      wizardState.nAgents = show ? Math.max(2, parseInt(document.getElementById('n-agents-count').value, 10) || 2) : 1;
+    }
+
+    async function launchWizardJob() {
+      const btn = document.getElementById('wizard-launch-btn');
+      const errEl = document.getElementById('wizard-error');
+      if (errEl) errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Launching…';
+
+      const wizardSpec = buildWizardSpecFromState();
+
+      const trainSteps = Math.max(100, parseInt(document.getElementById('wizard-total-steps').value || '50000', 10) || 50000);
+
+      const jobSpec = {
+        mode: 'wizard',
+        wizard_spec: wizardSpec,
+        profile: 'offline_train',
+        custom_hyperparams: { total_env_steps: trainSteps },
+      };
+
+      try {
+        const raw = await api('/api/jobs/start', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(jobSpec),
+        });
+        const d = unwrap(raw);
+        if (raw.status === 'ok' && d && d.job_id && d.run_id) {
+          showJobMonitor(d.job_id, d.run_id);
+          btn.textContent = 'Start Training';
+          btn.disabled = false;
+        } else {
+          if (errEl) errEl.textContent = 'Error: ' + (raw.error_msg || 'start failed');
+          btn.disabled = false;
+          btn.textContent = 'Start Training';
+        }
+      } catch (e) {
+        if (errEl) errEl.textContent = 'Network error: ' + e.message;
+        btn.disabled = false;
+        btn.textContent = 'Start Training';
+      }
+    }
+
+    function showJobMonitor(jobId, runId) {
+      if (monitorInterval) clearInterval(monitorInterval);
+      if (metricsPollInterval) { clearInterval(metricsPollInterval); metricsPollInterval = null; }
+      monitorInterval = null;
+      metricsPlotInitialized = false;
+      lastMetricsCount = 0;
+      currentFsmState = 'QUEUED';
+      pauseScroll = false;
+      currentJobId = jobId;
+      currentRunId = runId;
+      var ls = document.getElementById('learning-status');
+      if (ls) ls.style.display = 'none';
+      var me = document.getElementById('metrics-chart-empty');
+      if (me) me.style.display = 'block';
+      var mon = document.getElementById('job-monitor');
+      if (mon) mon.style.display = 'block';
+      const db = document.getElementById('done-banner');
+      const fb = document.getElementById('failed-banner');
+      if (db) { db.style.display = 'none'; }
+      if (fb) {
+        fb.style.display = 'none';
+        var br = document.getElementById('failed-llm-brief');
+        var rb = document.getElementById('failed-resume-btn');
+        var ei = document.getElementById('failed-err-inline');
+        if (br) { br.textContent = ''; br.style.display = 'none'; }
+        if (rb) rb.style.display = 'none';
+        if (ei) ei.textContent = '';
+      }
+      const ind = document.getElementById('wizard-step-indicator');
+      if (ind) ind.style.display = 'none';
+      for (let i = 1; i <= 7; i++) {
+        const p = document.getElementById('wizard-step-' + i);
+        if (p) p.style.display = 'none';
+      }
+      renderFSM('QUEUED');
+      renderEventTimeline([]);
+      startMonitorPolling();
+      scheduleMetricsPoll();
+    }
+
+    function stopMonitorIntervals() {
+      if (monitorInterval) { clearInterval(monitorInterval); monitorInterval = null; }
+      if (metricsPollInterval) { clearInterval(metricsPollInterval); metricsPollInterval = null; }
+    }
+
+    function scheduleMetricsPoll(delayMs) {
+      if (metricsPollInterval) { clearInterval(metricsPollInterval); metricsPollInterval = null; }
+      if (!currentRunId) return;
+      var delay = typeof delayMs === 'number' ? delayMs : ((currentFsmState === 'TRAINING' || currentFsmState === 'OUTER_LOOP' || currentFsmState === 'ROBUSTNESS_MAPPO') ? 4000 : 10000);
+      metricsPollInterval = setInterval(async function () {
+        if (!currentRunId || ['DONE', 'FAILED'].includes(currentFsmState)) return;
+        var metricsResp = await safeFetch('/api/runs/' + encodeURIComponent(currentRunId) + '/metrics');
+        var md = metricsResp && metricsResp.status === 'ok' ? metricsResp.data : unwrap(metricsResp);
+        var metrics = (md && md.metrics) ? md.metrics : [];
+        updateMetricsChart(metrics);
+        updateLearningStatus(metrics);
+      }, delay);
+    }
+
+    function fmtDashNum(x, nd) {
+      if (x === null || x === undefined) return '—';
+      var n = Number(x);
+      if (typeof n !== 'number' || !isFinite(n)) return '—';
+      var d = typeof nd === 'number' ? nd : 4;
+      return n.toFixed(d);
+    }
+
+    async function refreshRunDashboard() {
+      if (!currentRunId) return;
+      var r = await safeFetch('/api/jobs/' + encodeURIComponent(currentRunId) + '/dashboard');
+      if (!r || r.status !== 'ok') return;
+      var d = unwrap(r);
+      if (!d) return;
+      var el = document.getElementById('run-dashboard-body');
+      var pan = document.getElementById('run-dashboard-panel');
+      if (!el || !pan) return;
+
+      var ta = d.training_analytics || {};
+      var mode = ta.mode || 'ppo';
+      var last = ta.last_update || {};
+      var metricsHtml = '';
+
+      function card(k, v, muted) {
+        return '<div class="rd-metric"><span class="k">' + escHtml(k) + '</span><span class="v' + (muted ? ' mutedv' : '') + '">' + v + '</span></div>';
+      }
+
+      if (mode === 'mappo' && ta.n_updates) {
+        metricsHtml += card('Good policy loss', escHtml(fmtDashNum(last.good_policy_loss, 4)), false);
+        metricsHtml += card('Good value loss', escHtml(fmtDashNum(last.good_value_loss, 4)), false);
+        metricsHtml += card('Good entropy', escHtml(fmtDashNum(last.good_entropy, 4)), false);
+        if (last.good_approx_kl != null) metricsHtml += card('Good approx KL', escHtml(fmtDashNum(last.good_approx_kl, 5)), false);
+        if (last.adv_approx_kl != null) metricsHtml += card('Adv approx KL', escHtml(fmtDashNum(last.adv_approx_kl, 5)), false);
+        metricsHtml += card('Adv policy loss', escHtml(fmtDashNum(last.adv_policy_loss, 4)), false);
+        metricsHtml += card('Adv entropy', escHtml(fmtDashNum(last.adv_entropy, 4)), false);
+        if (ta.good_team_return && ta.good_team_return.mean_last_20 != null) {
+          metricsHtml += card('Good-team return (tail mean)', escHtml(fmtDashNum(ta.good_team_return.mean_last_20, 2)), false);
+          if (ta.good_team_return.min_max_midpoint != null) {
+            metricsHtml += card('Min–max midpoint (tail)', escHtml(fmtDashNum(ta.good_team_return.min_max_midpoint, 2)), true);
+          }
+        }
+        if (ta.adv_entropy_diversity_cv != null) {
+          metricsHtml += card('Adv entropy CV (diversity proxy)', escHtml(fmtDashNum(ta.adv_entropy_diversity_cv, 4)), true);
+        }
+        if (ta.n_adv_action_rollout_records) {
+          metricsHtml += card('Adv action rollout rows', escHtml(String(ta.n_adv_action_rollout_records)), true);
+        }
+        if (ta.adversarial_sdi_across_contexts != null) {
+          metricsHtml += card('SDI (action histograms)', escHtml(fmtDashNum(ta.adversarial_sdi_across_contexts, 5)), true);
+        }
+        if (ta.goal_protection_rate_overall_episodes != null) {
+          metricsHtml += card('GPR overall (logged episodes)', escHtml(fmtDashNum(ta.goal_protection_rate_overall_episodes, 4)), true);
+        }
+        var gprRows = ta.gpr_by_context || [];
+        for (var gi = 0; gi < Math.min(4, gprRows.length); gi++) {
+          var g = gprRows[gi];
+          metricsHtml += card(
+            'GPR · ' + escHtml(String(g.phase || '—')),
+            escHtml(fmtDashNum(g.goal_protection_rate, 4) + ' (n=' + String(g.n_episodes) + ')'),
+            true
+          );
+        }
+      } else if (ta.n_updates) {
+        metricsHtml += card('Policy loss', escHtml(fmtDashNum(last.policy_loss, 4)), false);
+        metricsHtml += card('Value loss', escHtml(fmtDashNum(last.value_loss, 4)), false);
+        metricsHtml += card('Entropy', escHtml(fmtDashNum(last.entropy, 4)), false);
+        if (last.approx_kl != null) metricsHtml += card('Approx KL', escHtml(fmtDashNum(last.approx_kl, 5)), false);
+        metricsHtml += card('Clipfrac', escHtml(fmtDashNum(last.clipfrac, 4)), false);
+        if (ta.episode_return && ta.episode_return.mean_last_20 != null) {
+          metricsHtml += card('Episode return (tail mean)', escHtml(fmtDashNum(ta.episode_return.mean_last_20, 2)), false);
+          if (ta.episode_return.min_max_midpoint != null) {
+            metricsHtml += card('Min–max midpoint (tail)', escHtml(fmtDashNum(ta.episode_return.min_max_midpoint, 2)), true);
+          }
+        }
+      }
+      if (ta.episode_length && ta.episode_length.mean_last_20 != null) {
+        metricsHtml += card('Episode length (tail mean)', escHtml(fmtDashNum(ta.episode_length.mean_last_20, 1)), true);
+      }
+      if (!metricsHtml && ta.n_adv_action_rollout_records) {
+        var waitMsg = mode === 'mappo'
+          ? (String(ta.n_adv_action_rollout_records) + ' multi-agent rollout rows logged; waiting for the first MAPPO update…')
+          : 'Recording rollouts; waiting for the first PPO update…';
+        metricsHtml = '<div class="rd-metric" style="grid-column:1/-1;"><span class="k">Training metrics</span><span class="v mutedv">'
+          + escHtml(waitMsg) + '</span></div>';
+      }
+      if (!metricsHtml) {
+        var wait2 = mode === 'mappo'
+          ? 'Waiting for the first MAPPO update rows in train_metrics.jsonl…'
+          : 'Waiting for the first PPO update rows in train_metrics.jsonl…';
+        metricsHtml = '<div class="rd-metric" style="grid-column:1/-1;"><span class="k">Training metrics</span><span class="v mutedv">' + escHtml(wait2) + '</span></div>';
+      }
+
+      var pac = d.level6_pac;
+      var pacHtml = '';
+      if (pac && typeof pac === 'object' && !pac.error) {
+        var pef = pac.empirical_failure_rate != null ? fmtDashNum(pac.empirical_failure_rate, 4) : '—';
+        var phb = pac.hoeffding_upper_bound != null ? fmtDashNum(pac.hoeffding_upper_bound, 4) : '—';
+        var pne = pac.n_eval_episodes != null ? String(pac.n_eval_episodes) : '—';
+        pacHtml = '<div class="rd-card"><h4>PAC / robustness (level 6)</h4><dl>' +
+          '<dt>Empirical failure</dt><dd>' + escHtml(pef) + '</dd>' +
+          '<dt>Hoeffding upper</dt><dd>' + escHtml(phb) + '</dd>' +
+          '<dt>n eval episodes</dt><dd>' + escHtml(pne) + '</dd>';
+        if (pac.pac_bayes_upper_bound != null && pac.pac_bayes_upper_bound !== '') {
+          pacHtml += '<dt>PAC-Bayes upper</dt><dd>' + escHtml(fmtDashNum(pac.pac_bayes_upper_bound, 4)) + '</dd>';
+          if (pac.pac_bayes_param_count != null) {
+            pacHtml += '<dt>PAC-Bayes K (params)</dt><dd>' + escHtml(String(pac.pac_bayes_param_count)) + '</dd>';
+          }
+        }
+        if (pac.ZSC != null) pacHtml += '<dt>ZSC</dt><dd>' + escHtml(fmtDashNum(pac.ZSC, 4)) + '</dd>';
+        if (pac.SDI != null) pacHtml += '<dt>SDI</dt><dd>' + escHtml(fmtDashNum(pac.SDI, 4)) + '</dd>';
+        pacHtml += '</dl></div>';
+      } else {
+        pacHtml = '<div class="rd-card"><h4>PAC / robustness</h4><p class="muted" style="margin:0;">No level_6_pac_eval.json yet (written after certification eval).</p></div>';
+      }
+
+      var l4 = d.level4_llm;
+      var l4Html = '<div class="rd-card"><h4>Outer loop · Level-4 LLM</h4>';
+      if (l4) {
+        l4Html += '<dl><dt>code_type</dt><dd>' + escHtml(String(l4.code_type || '—')) + '</dd>';
+        if (l4.llm_latency_ms != null) {
+          l4Html += '<dt>Codegen latency</dt><dd>' + escHtml(fmtDashNum(l4.llm_latency_ms, 1)) + ' ms</dd>';
+        } else {
+          l4Html += '<dt>Codegen latency</dt><dd>—</dd>';
+        }
+        if (l4.llm_error) l4Html += '<dt>llm_error</dt><dd style="color:#f85149;">' + escHtml(String(l4.llm_error).slice(0, 400)) + '</dd>';
+        if (l4.manifest_tactic_id) {
+          l4Html += '<dt>tactic_id (manifest)</dt><dd>' + escHtml(String(l4.manifest_tactic_id)) + '</dd>';
+        }
+        l4Html += '</dl>';
+      } else {
+        l4Html += '<p class="muted" style="margin:0;">No level_4_llm_codegen.json yet.</p>';
+      }
+      l4Html += '</div>';
+
+      var innerExpl = mode === 'mappo'
+        ? 'MAPPO trains cooperative agents in the PettingZoo-backed environment. Values come from train_metrics.jsonl.'
+        : 'PPO trains one policy from Gymnasium rollouts. Values mirror the latest logged update row.';
+
+      var outerExpl = mode === 'mappo'
+        ? 'When the bridge triggers, retrieval plus Captum-derived seeds constrain Level-4: the LLM can emit a scripted multi-agent policy or additive reward shaping.'
+        : 'When the bridge runs, the LLM may emit optional additive reward shaping for this single-agent run.';
+
+      var injSummary = '';
+      if (d.pipeline) {
+        injSummary = 'Pipeline reached level ' + (d.pipeline.level_reached != null ? String(d.pipeline.level_reached) : '—');
+        if (mode === 'mappo') {
+          injSummary += '; injection flags: ' + String(d.pipeline.adversary_injected) + ' / llm_synth=' + String(d.pipeline.llm_adversary_synthesized);
+        }
+        injSummary += '.';
+      }
+
+      var tcExtra = '';
+      if (ta.train_context) {
+        if (ta.train_context.phase) {
+          tcExtra += '<span class="rd-chip alt">' + escHtml(String(ta.train_context.phase)) + '</span>';
+        }
+        if (ta.train_context.inject_round != null && ta.train_context.inject_round !== '') {
+          tcExtra += '<span class="rd-chip alt">round ' + escHtml(String(ta.train_context.inject_round)) + '</span>';
+        }
+        if (ta.train_context.tactic_id) {
+          tcExtra += '<span class="rd-chip alt" title="' + escHtml(String(ta.train_context.tactic_id)) + '">tactic</span>';
+        }
+      }
+
+      var heatBlock = '';
+      if (mode === 'mappo' && ta.adv_action_by_context && ta.adv_action_by_context.length) {
+        heatBlock = '<div class="rd-card" style="margin-top:12px;"><h4>Adversary action distribution</h4>' +
+          '<p class="muted" style="margin:0 0 6px;font-size:11px;">From train_metrics.jsonl rows with record=adv_action_rollout (merged counts; latest context by max_global_step).</p>' +
+          '<div id="rd-adv-actions-plot" style="height:240px;"></div></div>';
+      }
+
+      var detailParts = [];
+      if (d.injection) detailParts.push('injection_manifest.json\n' + JSON.stringify(d.injection, null, 2));
+      if (d.outer_loop) detailParts.push('outer_loop_summary.json\n' + JSON.stringify(d.outer_loop, null, 2));
+      if (d.outer_loop_mappo) detailParts.push('outer_loop_mappo_summary.json\n' + JSON.stringify(d.outer_loop_mappo, null, 2));
+      if (d.outer_loop_traffic) detailParts.push('outer_loop_traffic_summary.json\n' + JSON.stringify(d.outer_loop_traffic, null, 2));
+      if (d.bridge_open_knowledge) detailParts.push('bridge_open_knowledge\n' + JSON.stringify(d.bridge_open_knowledge, null, 2));
+      if (d.train_metrics) detailParts.push('train_metrics.jsonl index\n' + JSON.stringify(d.train_metrics, null, 2));
+      var detailsBlock = detailParts.length
+        ? '<details class="rd-details"><summary>Raw outer-loop artifacts</summary><pre>' + escHtml(detailParts.join('\n\n')) + '</pre></details>'
+        : '';
+
+      el.innerHTML =
+        '<div class="rd-title-row">' +
+          '<div><h3 class="rd-title">LLM–TOC monitor</h3>' +
+          '<p class="rd-sub">Open RAG plus Captum-guided codegen: inner loop is RL; outer loop adds LLM-written tests when applicable. ' + escHtml(injSummary) + '</p></div>' +
+          '<div class="rd-badge-row">' +
+          '<span class="rd-chip">' + escHtml(String(mode).toUpperCase()) + '</span>' +
+          '<span class="rd-chip alt">' + escHtml('updates ' + String(ta.n_updates || 0)) + '</span>' +
+          '<span class="rd-chip alt">' + escHtml('episodes ' + String(ta.n_episode_records || 0)) + '</span>' +
+          tcExtra +
+          '</div></div>' +
+        '<div class="rd-loops">' +
+          '<div class="rd-loop inner"><h4>Inner loop</h4><p>' + escHtml(innerExpl) + '</p></div>' +
+          '<div class="rd-loop outer"><h4>Outer loop</h4><p>' + escHtml(outerExpl) + '</p></div>' +
+        '</div>' +
+        '<div class="rd-metrics">' + metricsHtml + '</div>' +
+        '<div class="rd-row2">' + l4Html + pacHtml + '</div>' +
+        heatBlock +
+        detailsBlock;
+
+      var vis = d.injection || d.outer_loop || d.outer_loop_mappo || d.outer_loop_traffic || d.pipeline || d.bridge_open_knowledge
+        || (d.train_metrics && d.train_metrics.episode_records)
+        || (ta && (ta.n_updates > 0 || ta.n_episode_records > 0 || (ta.n_adv_action_rollout_records > 0)))
+        || d.level6_pac || d.level4_llm
+        || ['BRIDGING','INJECTING','OUTER_LOOP','ROBUSTNESS_MAPPO','EVALUATING','CERTIFYING','DONE'].indexOf(currentFsmState) >= 0;
+      pan.style.display = vis ? 'block' : 'none';
+
+      if (mode === 'mappo' && ta.adv_action_by_context && ta.adv_action_by_context.length && window.Plotly) {
+        window.requestAnimationFrame(function () {
+          var elp = document.getElementById('rd-adv-actions-plot');
+          if (!elp) return;
+          var pick = ta.adv_action_by_context[ta.adv_action_by_context.length - 1];
+          var probs = pick.adv_action_probs_merged || [];
+          var xs = probs.map(function (_, i) { return String(i); });
+          var sub = (pick.phase || '—') + ' · round ' + (pick.inject_round != null ? pick.inject_round : '—') + ' · n=' + (pick.total_actions || 0);
+          window.Plotly.purge(elp);
+          window.Plotly.newPlot(
+            elp,
+            [{ type: 'bar', x: xs, y: probs, marker: { color: '#58a6ff' } }],
+            {
+              title: { text: sub, font: { color: '#ffffff', size: 11 } },
+              paper_bgcolor: '#0d1117',
+              plot_bgcolor: '#0d1117',
+              font: { color: '#ffffff', size: 11 },
+              margin: { t: 40, r: 12, b: 40, l: 48 },
+              xaxis: { title: 'action index', gridcolor: '#21262d' },
+              yaxis: { title: 'P(a)', gridcolor: '#21262d', rangemode: 'tozero' }
+            },
+            { displayModeBar: false, responsive: true }
+          );
+        });
+      }
+    }
+
+    function renderFSM(currentState) {
+      const row = document.getElementById('fsm-states');
+      if (!row) return;
+      const failed = currentState === 'FAILED';
+      const curIdx = failed ? -1 : FSM_STATES.indexOf(currentState);
+      row.innerHTML = FSM_STATES.map((s, idx) => {
+        let cls = 'fsm-pill';
+        if (failed) {
+          cls += idx < FSM_STATES.length - 1 ? ' fsm-done' : ' fsm-failed';
+        } else if (idx < curIdx) cls += ' fsm-done';
+        else if (idx === curIdx) cls += ' fsm-active';
+        else cls += ' fsm-future';
+        return `<span class="${cls}">${s.replace(/_/g, ' ')}</span>`;
+      }).join('<span class="fsm-arrow">›</span>');
+    }
+
+    function startMonitorPolling() {
+      monitorInterval = setInterval(async function () {
+        if (!currentJobId) return;
+        try {
+          var jobResp = await safeFetch('/api/jobs/' + encodeURIComponent(currentJobId));
+          var eventsResp = await safeFetch('/api/jobs/' + encodeURIComponent(currentJobId) + '/events');
+          if (!jobResp || jobResp.status !== 'ok') return;
+
+          var jd = unwrap(jobResp);
+          var state = (jd && jd.state) ? jd.state : 'QUEUED';
+          var prevState = currentFsmState;
+          currentFsmState = state;
+          renderFSM(state === 'FAILED' ? 'FAILED' : state);
+
+          if (prevState !== state && !['DONE', 'FAILED'].includes(state)) {
+            scheduleMetricsPoll((currentFsmState === 'TRAINING' || currentFsmState === 'OUTER_LOOP' || currentFsmState === 'ROBUSTNESS_MAPPO') ? 4000 : 10000);
+          }
+
+          var cancelBtn = document.getElementById('cancel-btn');
+          if (cancelBtn) {
+            cancelBtn.style.display = ['DONE','FAILED'].includes(state) ? 'none' : 'inline-block';
+          }
+
+          var logLines = (jd && jd.log_tail) ? jd.log_tail : [];
+          var logEl = document.getElementById('log-tail');
+          if (logEl) {
+            logEl.textContent = Array.isArray(logLines) ? logLines.join('\n') : String(logLines || '');
+            if (!pauseScroll) logEl.scrollTop = logEl.scrollHeight;
+          }
+
+          var evd = (eventsResp && eventsResp.status === 'ok') ? unwrap(eventsResp) : null;
+          var events = (evd && evd.events) ? evd.events : [];
+          renderEventTimeline(events);
+
+          if (state === 'DONE') {
+            stopMonitorIntervals();
+            var db = document.getElementById('done-banner');
+            if (db) db.style.display = 'flex';
+          } else if (state === 'FAILED') {
+            stopMonitorIntervals();
+            var fb = document.getElementById('failed-banner');
+            if (fb) {
+              fb.style.display = 'flex';
+              var errEl = document.getElementById('failed-err-inline');
+              if (errEl) errEl.textContent = jd.error ? (' — ' + String(jd.error)) : '';
+              var brief = document.getElementById('failed-llm-brief');
+              if (brief) {
+                if (jd.failure_brief) {
+                  brief.textContent = String(jd.failure_brief);
+                  brief.style.display = 'block';
+                } else {
+                  brief.textContent = '';
+                  brief.style.display = 'none';
+                }
+              }
+              var resumeBtn = document.getElementById('failed-resume-btn');
+              if (resumeBtn) resumeBtn.style.display = jd.can_resume ? 'inline-block' : 'none';
+            }
+          }
+          if (currentRunId) { void refreshRunDashboard(); }
+        } catch (e) {
+          console.warn('Monitor poll error:', e);
+        }
+      }, 3000);
+    }
+
+    function shortenFsmDetail(state, detail) {
+      var d = String(detail || '');
+      if (state === 'TRIGGERED' && d.length > 100 && (d.indexOf('single-agent Gymnasium') >= 0 || d.indexOf('no PettingZoo adversary') >= 0)) {
+        return 'Training segment complete; continuing to diagnostics.';
+      }
+      return d;
+    }
+
+    function renderEventTimeline(events) {
+      var el = document.getElementById('event-timeline');
+      if (!el) return;
+
+      var pillarOrder = ['trigger', 'bridge', 'script', 'proof'];
+      var pillarLabels = { trigger: 'Trigger', bridge: 'Bridge', script: 'Script', proof: 'Proof' };
+      var pillarColors = { trigger: '#d29922', bridge: '#58a6ff', script: '#bc8cff', proof: '#3fb950' };
+      var pillarIcons = { trigger: '🎯', bridge: '🔗', script: '📝', proof: '📊' };
+
+      var pillarEvents = { trigger: [], bridge: [], script: [], proof: [] };
+      var systemEvents = [];
+
+      (events || []).forEach(function (ev) {
+        var p = ev.pillar;
+        if (p && pillarEvents[p]) pillarEvents[p].push(ev);
+        else systemEvents.push(ev);
+      });
+
+      var html = '';
+
+      if (!events || !events.length) {
+        html += '<div class="pillar-pending" style="padding:12px;">Waiting for training to start…</div>';
+      }
+
+      if (systemEvents.length > 0) {
+        html += '<div class="timeline-section">' +
+          '<div class="timeline-section-label">Pipeline states</div>' +
+          '<div class="timeline-states">';
+        systemEvents.forEach(function (ev) {
+          var ts = ev.ts ? new Date(ev.ts).toLocaleTimeString() : '';
+          html += '<div class="timeline-state-chip">' +
+            '<span class="tsc-state">' + escHtml(ev.state || '') + '</span>' +
+            '<span class="tsc-time">' + escHtml(ts) + '</span></div>';
+        });
+        html += '</div></div>';
+      }
+
+      pillarOrder.forEach(function (pillar) {
+        var pevents = pillarEvents[pillar];
+        var color = pillarColors[pillar];
+        var icon = pillarIcons[pillar];
+        var label = pillarLabels[pillar];
+        var isActive = pevents.length > 0;
+
+        html += '<div class="timeline-pillar ' + (isActive ? 'pillar-active-section' : 'pillar-inactive-section') + '">' +
+          '<div class="timeline-pillar-header" style="border-left-color:' + color + '">' +
+          '<span class="tph-icon">' + icon + '</span>' +
+          '<span class="tph-name">' + label + '</span>' +
+          '<span class="tph-badge ' + (isActive ? 'badge-active' : 'badge-inactive') + '">' +
+          (isActive ? (pevents.length + ' event' + (pevents.length > 1 ? 's' : '')) : 'Pending') +
+          '</span></div>';
+
+        if (isActive) {
+          pevents.forEach(function (ev) {
+            var ts = ev.ts ? new Date(ev.ts).toLocaleTimeString() : '';
+            html += '<div class="timeline-event-row">' +
+              '<span class="ter-time">' + escHtml(ts) + '</span>' +
+              '<span class="ter-dot" style="background:' + color + '"></span>' +
+              '<span class="ter-detail">' + escHtml(shortenFsmDetail(ev.state || '', ev.detail || ev.state || '')) + '</span></div>';
+          });
+        } else {
+          html += '<div class="pillar-pending">Will activate during training if triggered</div>';
+        }
+        html += '</div>';
+      });
+
+      el.innerHTML = html || '<div class="pillar-pending">Waiting for training to start…</div>';
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function updateLearningStatus(metrics) {
+      if (!metrics || metrics.length < 10) return;
+
+      var el = document.getElementById('learning-status');
+      var indicator = document.getElementById('learning-indicator');
+      var text = document.getElementById('learning-text');
+      var stats = document.getElementById('learning-stats');
+      if (!el || !indicator || !text || !stats) return;
+      el.style.display = 'flex';
+
+      var means = metrics.map(function (m) { return parseFloat(m.return_mean != null ? m.return_mean : 0); });
+      var recent = means.slice(-20);
+      var earlier = means.slice(-40, -20);
+
+      var recentAvg = recent.reduce(function (a, b) { return a + b; }, 0) / recent.length;
+      var earlierAvg = earlier.length > 0
+        ? earlier.reduce(function (a, b) { return a + b; }, 0) / earlier.length
+        : recentAvg;
+
+      var improvement = earlierAvg !== 0
+        ? ((recentAvg - earlierAvg) / Math.abs(earlierAvg)) * 100
+        : 0;
+
+      var currentEp = metrics[metrics.length - 1].episode != null ? metrics[metrics.length - 1].episode : metrics.length;
+      var bestReturn = Math.max.apply(null, means);
+
+      if (improvement > 5) {
+        indicator.className = 'learning-indicator improving';
+        indicator.textContent = '↑';
+        text.textContent = 'Agent is improving';
+        text.style.color = '';
+      } else if (improvement < -5) {
+        indicator.className = 'learning-indicator declining';
+        indicator.textContent = '↓';
+        text.textContent = 'Performance declining — exploring';
+        text.style.color = '';
+      } else {
+        indicator.className = 'learning-indicator stable';
+        indicator.textContent = '→';
+        text.textContent = 'Performance stabilizing';
+        text.style.color = '';
+      }
+
+      stats.innerHTML =
+        '<span class="stat">Episode <strong>' + escHtml(String(currentEp)) + '</strong></span>' +
+        '<span class="stat-sep">·</span>' +
+        '<span class="stat">Current avg <strong>' + recentAvg.toFixed(2) + '</strong></span>' +
+        '<span class="stat-sep">·</span>' +
+        '<span class="stat">Best <strong>' + bestReturn.toFixed(2) + '</strong></span>' +
+        '<span class="stat-sep">·</span>' +
+        '<span class="stat">Trend <strong>' +
+        (improvement > 0 ? '+' : '') + improvement.toFixed(1) + '%</strong></span>';
+    }
+
+    function updateMetricsChart(metrics) {
+      var chartEl = document.getElementById('metrics-chart');
+      var emptyEl = document.getElementById('metrics-chart-empty');
+      if (!metrics || metrics.length === 0) {
+        if (emptyEl) emptyEl.style.display = metricsPlotInitialized ? 'none' : 'block';
+        return;
+      }
+      if (emptyEl) emptyEl.style.display = 'none';
+      if (!window.Plotly || !chartEl) return;
+
+      var episodes = metrics.map(function (m) { return m.episode != null ? m.episode : 0; });
+      var means = metrics.map(function (m) { return parseFloat(m.return_mean != null ? m.return_mean : 0); });
+      var stds = metrics.map(function (m) { return parseFloat(m.return_std != null ? m.return_std : 0); });
+      var upper = means.map(function (m, i) { return m + (stds[i] || 0); });
+      var lower = means.map(function (m, i) { return m - (stds[i] || 0); });
+      var trend = rollingMean(means, 20);
+
+      if (!metricsPlotInitialized) {
+        Plotly.newPlot(chartEl, [
+          { x: episodes, y: upper, type: 'scatter', mode: 'lines',
+            line: { color: 'rgba(88,166,255,0)', width: 0 },
+            showlegend: false, hoverinfo: 'skip', name: '_upper' },
+          { x: episodes, y: lower, type: 'scatter', mode: 'lines',
+            fill: 'tonexty', fillcolor: 'rgba(88,166,255,0.12)',
+            line: { color: 'rgba(88,166,255,0)', width: 0 },
+            showlegend: false, hoverinfo: 'skip', name: '_lower' },
+          { x: episodes, y: means, type: 'scatter', mode: 'lines',
+            line: { color: '#58a6ff', width: 2 },
+            name: 'Mean Return', hovertemplate: 'Episode %{x}<br>Return: %{y:.2f}<extra></extra>' },
+          { x: episodes, y: trend, type: 'scatter', mode: 'lines',
+            line: { color: '#3fb950', width: 2, dash: 'dot' },
+            name: '20-ep Trend', hovertemplate: 'Episode %{x}<br>Trend: %{y:.2f}<extra></extra>' },
+        ], {
+          paper_bgcolor: '#0d1117',
+          plot_bgcolor: '#0d1117',
+          font: { color: '#ffffff', family: 'JetBrains Mono, monospace', size: 11 },
+          xaxis: {
+            title: 'Episode',
+            gridcolor: '#21262d',
+            zerolinecolor: '#30363d',
+            tickfont: { size: 10 }
+          },
+          yaxis: {
+            title: 'Return',
+            gridcolor: '#21262d',
+            zerolinecolor: '#30363d',
+            tickfont: { size: 10 }
+          },
+          legend: {
+            x: 0.01, y: 0.99, bgcolor: 'rgba(22,27,34,0.8)',
+            bordercolor: '#30363d', borderwidth: 1,
+            font: { size: 10 }
+          },
+          margin: { t: 16, r: 16, b: 48, l: 56 },
+          hovermode: 'x unified',
+        }, { responsive: true, displayModeBar: false });
+
+        metricsPlotInitialized = true;
+        lastMetricsCount = metrics.length;
+        return;
+      }
+
+      if (metrics.length <= lastMetricsCount) return;
+      lastMetricsCount = metrics.length;
+
+      Plotly.update(chartEl,
+        { x: [episodes, episodes, episodes, episodes],
+          y: [upper, lower, means, trend] },
+        {},
+        [0, 1, 2, 3]
+      );
+
+      var currentMax = Math.max.apply(null, means);
+      var prevMax = means.length > 5 ? Math.max.apply(null, means.slice(0, -5)) : currentMax;
+      if (means.length > 20 && currentMax > prevMax * 1.1) {
+        var idx = means.indexOf(currentMax);
+        Plotly.relayout(chartEl, {
+          annotations: [{
+            x: episodes[idx],
+            y: currentMax,
+            text: '↑ New best',
+            showarrow: true,
+            arrowcolor: '#3fb950',
+            font: { color: '#ffffff', size: 10 },
+            bgcolor: 'rgba(22,27,34,0.8)',
+            bordercolor: '#3fb950',
+          }]
+        });
+      }
+    }
+
+    async function cancelJob() {
+      if (!confirm('Cancel this training job?')) return;
+      await fetch('/api/jobs/' + encodeURIComponent(currentJobId) + '/cancel', {method:'POST'});
+    }
+
+    function togglePauseScroll() {
+      pauseScroll = !pauseScroll;
+      const b = document.getElementById('pause-scroll-btn');
+      if (b) b.textContent = pauseScroll ? 'Resume scroll' : 'Pause scroll';
+    }
+
+    async function resumeStudioTraining() {
+      if (!currentRunId) return;
+      try {
+        const raw = await fetch('/api/studio/resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ run_id: currentRunId })
+        });
+        const data = await raw.json();
+        if (!raw.ok || (data.status && data.status !== 'ok')) {
+          var msg = data.error_msg || data.error || (data.data && data.data.error) || 'Resume failed';
+          alert(typeof msg === 'string' ? msg : JSON.stringify(msg));
+          return;
+        }
+        var d = unwrap(data);
+        if (d && d.job_id) {
+          showJobMonitor(d.job_id, d.run_id || currentRunId);
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Resume failed');
+      }
+    }
+
+    function downloadBundle(runId) {
+      window.location.href = '/api/runs/' + encodeURIComponent(runId) + '/download/bundle';
+    }
+
+    function resetWizard() {
+      stopMonitorIntervals();
+      currentJobId = null;
+      currentRunId = null;
+      metricsPlotInitialized = false;
+      const mon = document.getElementById('job-monitor');
+      if (mon) mon.style.display = 'none';
+      const db = document.getElementById('done-banner');
+      const fb = document.getElementById('failed-banner');
+      if (db) db.style.display = 'none';
+      if (fb) fb.style.display = 'none';
+      wizardState.currentStep = 1;
+      const ind = document.getElementById('wizard-step-indicator');
+      if (ind) ind.style.display = 'flex';
+      renderWizard();
+    }
+
+    function renderEnvCatalogRows(tbody, envs, onlyReady) {
+      envs.forEach(function (row) {
+        const tr = document.createElement('tr');
+        const ok = row.preflight_status === 'ok';
+        const tdEnv = document.createElement('td');
+        tdEnv.className = 'env-name';
+        tdEnv.textContent = row.env_id || '—';
+        tr.appendChild(tdEnv);
+        if (onlyReady) {
+          const tdObs = document.createElement('td');
+          tdObs.className = 'env-dim';
+          tdObs.textContent = row.obs_dim != null ? String(row.obs_dim) : '—';
+          const tdAct = document.createElement('td');
+          tdAct.className = 'env-dim';
+          tdAct.textContent = row.act_dim != null ? String(row.act_dim) : '—';
+          const tdRd = document.createElement('td');
+          tdRd.className = 'env-ready';
+          const pill = document.createElement('span');
+          pill.className = 'env-ready-pill';
+          pill.innerHTML = '<span class="env-ready-dot" aria-hidden="true"></span><span>Ready</span>';
+          tdRd.appendChild(pill);
+          tr.appendChild(tdObs);
+          tr.appendChild(tdAct);
+          tr.appendChild(tdRd);
+        } else {
+          const tdSt = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + (ok ? 'badge-env-ok' : 'badge-env-err');
+          badge.textContent = ok ? 'ok' : 'error';
+          tdSt.appendChild(badge);
+          const tdObs = document.createElement('td');
+          tdObs.className = 'mono';
+          tdObs.textContent = row.obs_dim != null ? String(row.obs_dim) : '—';
+          const tdAct = document.createElement('td');
+          tdAct.className = 'mono';
+          tdAct.textContent = row.act_dim != null ? String(row.act_dim) : '—';
+          const tdDet = document.createElement('td');
+          tdDet.className = 'env-detail' + (ok ? '' : ' is-err');
+          tdDet.textContent = ok ? '—' : (row.error || 'Unknown error');
+          tr.appendChild(tdSt);
+          tr.appendChild(tdObs);
+          tr.appendChild(tdAct);
+          tr.appendChild(tdDet);
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
+    function buildEnvCatalogTable(envs, onlyReady) {
+      const wrap = document.createElement('div');
+      if (!envs || !envs.length) {
+        const p = document.createElement('p');
+        p.className = 'muted';
+        p.textContent = onlyReady
+          ? 'No runnable environments matched this filter on your install. Try another search, or install optional deps (MuJoCo, Atari, etc.) if you need those domains.'
+          : 'No environments matched.';
+        wrap.appendChild(p);
+        return wrap;
+      }
+      const outer = document.createElement('div');
+      outer.className = 'env-table-wrap';
+      const t = document.createElement('table');
+      t.className = 'env-table';
+      const thead = document.createElement('thead');
+      const hr = document.createElement('tr');
+      const headers = onlyReady
+        ? ['Environment', 'Obs dim', 'Act dim', 'Preflight']
+        : ['Environment', 'Status', 'Obs dim', 'Act dim', 'Detail'];
+      headers.forEach(function (h) {
+        const th = document.createElement('th');
+        th.textContent = h;
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+      const tbody = document.createElement('tbody');
+      renderEnvCatalogRows(tbody, envs, !!onlyReady);
+      t.appendChild(thead);
+      t.appendChild(tbody);
+      outer.appendChild(t);
+      wrap.appendChild(outer);
+      return wrap;
+    }
+
+    let exploreSearchTimer = null;
+    let pzExploreSearchTimer = null;
+    function bindExploreControlsOnce() {
+      const inp = document.getElementById('gymSearch');
+      const btn = document.getElementById('gymExploreRefresh');
+      if (inp && !inp.dataset.bound) {
+        inp.dataset.bound = '1';
+        inp.addEventListener('input', function () {
+          clearTimeout(exploreSearchTimer);
+          exploreSearchTimer = setTimeout(loadExplore, 380);
+        });
+      }
+      if (btn && !btn.dataset.bound) {
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', loadExplore);
+      }
+      const pzInp = document.getElementById('pzSearch');
+      const pzBtn = document.getElementById('pzExploreRefresh');
+      if (pzInp && !pzInp.dataset.bound) {
+        pzInp.dataset.bound = '1';
+        pzInp.addEventListener('input', function () {
+          clearTimeout(pzExploreSearchTimer);
+          pzExploreSearchTimer = setTimeout(loadExplore, 380);
+        });
+      }
+      if (pzBtn && !pzBtn.dataset.bound) {
+        pzBtn.dataset.bound = '1';
+        pzBtn.addEventListener('click', loadExplore);
+      }
+    }
+
+    async function loadExplore() {
+      bindExploreControlsOnce();
+      const gMeta = document.getElementById('gymExploreMeta');
+      const gBox = document.getElementById('gymExploreTable');
+      const gErr = document.getElementById('gymExploreErr');
+      const pMeta = document.getElementById('pzExploreMeta');
+      const pBox = document.getElementById('pzExploreTable');
+      const pErr = document.getElementById('pzExploreErr');
+      const searchEl = document.getElementById('gymSearch');
+      const pzSearchEl = document.getElementById('pzSearch');
+      const q = (searchEl && searchEl.value) ? String(searchEl.value).trim() : '';
+      const pq = (pzSearchEl && pzSearchEl.value) ? String(pzSearchEl.value).trim() : '';
+
+      gErr.style.display = 'none';
+      gErr.textContent = '';
+      pErr.style.display = 'none';
+      pErr.textContent = '';
+      gMeta.textContent = 'Scanning Gymnasium registry for runnable environments…';
+      gBox.innerHTML = '';
+      pMeta.textContent = 'Scanning PettingZoo registry for runnable environments…';
+      pBox.innerHTML = '';
+
+      try {
+        const params = new URLSearchParams({ limit: '140', offset: '0', only_ok: 'true' });
+        if (q) params.set('search', q);
+        const gj = unwrap(await api('/api/envs/gymnasium?' + params.toString())) || {};
+        const genvs = Array.isArray(gj.envs) ? gj.envs : [];
+        const nextOff = gj.next_scan_offset != null ? gj.next_scan_offset : null;
+        const totalReg = gj.total != null ? gj.total : null;
+        let gLine = 'Showing ' + genvs.length + ' runnable environment(s)';
+        if (totalReg != null) gLine += ' · ' + totalReg + ' id(s) matched filter';
+        if (nextOff != null) gLine += ' · scanned ' + nextOff + ' id(s) in order';
+        if (gj.exhausted) gLine += ' · end of list';
+        gMeta.textContent = gLine + '.';
+        gBox.appendChild(buildEnvCatalogTable(genvs, true));
+      } catch (e) {
+        gMeta.textContent = '';
+        gErr.style.display = 'block';
+        gErr.textContent = String(e);
+      }
+
+      try {
+        const pParams = new URLSearchParams({ limit: '120', offset: '0', only_ok: 'true' });
+        if (pq) pParams.set('search', pq);
+        const pj = unwrap(await api('/api/envs/pettingzoo?' + pParams.toString())) || {};
+        const penvs = Array.isArray(pj.envs) ? pj.envs : [];
+        const pNext = pj.next_scan_offset != null ? pj.next_scan_offset : null;
+        const pTotal = pj.total != null ? pj.total : null;
+        let pLine = 'Showing ' + penvs.length + ' runnable environment(s)';
+        if (pTotal != null) pLine += ' · ' + pTotal + ' id(s) matched filter';
+        if (pNext != null) pLine += ' · scanned ' + pNext + ' id(s) in order';
+        if (pj.exhausted) pLine += ' · end of list';
+        pMeta.textContent = pLine + '.';
+        pBox.appendChild(buildEnvCatalogTable(penvs, true));
+      } catch (e) {
+        pMeta.textContent = '';
+        pErr.style.display = 'block';
+        pErr.textContent = String(e);
+      }
+    }
+
+    document.querySelectorAll('nav.navbar a[data-tab]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        showTab(a.getAttribute('data-tab'));
+        location.hash = a.getAttribute('href');
+      });
+    });
+
+    document.getElementById('ctaWizard').onclick = () => showTab('build');
+    document.getElementById('ctaExpert').onclick = () => { showTab('build'); document.getElementById('modeExpert').click(); };
+
+    document.getElementById('modeWizard').onclick = () => {
+      document.getElementById('modeWizard').classList.add('on');
+      document.getElementById('modeExpert').classList.remove('on');
+      document.getElementById('panel-wizard').style.display = 'block';
+      document.getElementById('panel-expert').style.display = 'none';
+    };
+    document.getElementById('modeExpert').onclick = () => {
+      document.getElementById('modeExpert').classList.add('on');
+      document.getElementById('modeWizard').classList.remove('on');
+      document.getElementById('panel-wizard').style.display = 'none';
+      document.getElementById('panel-expert').style.display = 'block';
+    };
+
+    document.getElementById('expertPreflightBtn').onclick = async () => {
+      const env_id = document.getElementById('expertEnvId').value.trim() || 'CartPole-v1';
+      const pre = document.getElementById('expertPreflightOut');
+      pre.style.display = 'block';
+      pre.textContent = 'Checking…';
+      const raw = await api('/api/envs/preflight', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ env_id: env_id, mode: 'gym_id' }),
+      });
+      const d = unwrap(raw);
+      if (raw.status !== 'ok' || !d) {
+        pre.textContent = JSON.stringify(raw, null, 2);
+        return;
+      }
+      const lines = [];
+      lines.push('ok=' + d.ok + ' obs_dim=' + d.obs_dim + ' act_dim=' + d.act_dim);
+      if (d.obs_space_str) lines.push('obs: ' + d.obs_space_str);
+      if (d.act_space_str) lines.push('act: ' + d.act_space_str);
+      if (d.error) lines.push('error: ' + d.error);
+      if (d.risk_hints && d.risk_hints.length) {
+        lines.push('--- Expert hints (common issues) ---');
+        d.risk_hints.forEach(function (h) { lines.push('• ' + h); });
+      }
+      pre.textContent = lines.join('\n');
+    };
+
+    document.getElementById('launchExpert').onclick = async () => {
+      const env_id = document.getElementById('expertEnvId').value.trim() || 'CartPole-v1';
+      const steps = parseInt(document.getElementById('expertSteps').value || '8000', 10);
+      const certMin = parseInt(document.getElementById('expertCertMinConsecutive').value || '0', 10);
+      const nEvalRaw = (document.getElementById('expertNEval').value || '').trim();
+      const failRaw = (document.getElementById('expertFailureThresh').value || '').trim();
+      const rtRaw = (document.getElementById('expertRedTeamNoise').value || '').trim();
+      const out = document.getElementById('launchOut');
+      out.textContent = 'Starting…';
+      const expert_spec = { mode: 'gym_id', value: env_id };
+      const g = (document.getElementById('expertGoal') || {}).value;
+      if (g && String(g).trim()) expert_spec.goal_description = String(g).trim();
+      const od = (document.getElementById('expertObsDesc') || {}).value;
+      if (od && String(od).trim()) expert_spec.observation_description = String(od).trim();
+      const ad = (document.getElementById('expertActDesc') || {}).value;
+      if (ad && String(ad).trim()) expert_spec.action_description = String(ad).trim();
+      const ri = (document.getElementById('expertRewardIntent') || {}).value;
+      if (ri && String(ri).trim()) expert_spec.reward_shaping_intent = String(ri).trim();
+      const payload = {
+        mode: 'expert',
+        expert_spec: expert_spec,
+        profile: 'offline_train',
+        custom_hyperparams: { total_env_steps: steps },
+      };
+      if (certMin > 0) payload.cert_min_consecutive_eval_success = certMin;
+      if (nEvalRaw !== '') payload.n_eval_episodes = parseInt(nEvalRaw, 10);
+      if (failRaw !== '') payload.failure_threshold = parseFloat(failRaw);
+      if (rtRaw !== '') {
+        const rt = parseFloat(rtRaw);
+        if (!Number.isNaN(rt) && rt >= 0) payload.red_team_obs_noise_std = rt;
+      }
+      const rzStepsRaw = (document.getElementById('expertRobustMappoSteps').value || '').trim();
+      if (rzStepsRaw !== '') {
+        const zs = parseInt(rzStepsRaw, 10);
+        if (!Number.isNaN(zs) && zs > 0) payload.robustness_mappo_env_steps = zs;
+      }
+      const rzDom = (document.getElementById('expertRobustDomain').value || '').trim();
+      if (rzDom) payload.robustness_mappo_domain_id = rzDom;
+      const raw = await api('/api/jobs/start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      out.textContent = JSON.stringify(raw, null, 2);
+      const data = unwrap(raw);
+      if (raw.status === 'ok' && data && data.job_id && data.run_id) {
+        showJobMonitor(data.job_id, data.run_id);
+      }
+    };
+
+    (function initWizardUi() {
+      const s1 = document.getElementById('step1-desc');
+      if (s1) {
+        s1.addEventListener('input', function () {
+          wizardState.desc = this.value;
+          const b = document.getElementById('step1-next');
+          if (b) b.disabled = this.value.trim().length < 10;
+        });
+      }
+      const naCnt = document.getElementById('n-agents-count');
+      if (naCnt) {
+        naCnt.addEventListener('input', function () {
+          const many = document.querySelector('input[name="n-agents"]:checked');
+          if (many && many.value === 'many') {
+            wizardState.nAgents = Math.max(2, parseInt(this.value, 10) || 2);
+          }
+        });
+      }
+      ['success-desc', 'failure-desc'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', checkStep4Next);
+      });
+      updateEpLabel();
+      renderObsTypeFields();
+      renderWizard();
+    })();
+
+    const h0 = (location.hash || '#home').slice(1);
+    showTab({home:'home',build:'build',models:'models',explore:'explore',about:'about'}[h0] ? h0 : 'home');
+    window.addEventListener('hashchange', () => {
+      const x = (location.hash || '#home').slice(1);
+      if (['home','build','models','explore','about'].includes(x)) showTab(x);
+    });
+    loadHomeStats();
+  </script>
+</body>
+</html>

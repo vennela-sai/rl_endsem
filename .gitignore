@@ -1,0 +1,25 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+*.egg-info/
+
+# Local env / secrets (keep .env.example in repo)
+.env
+
+# Runtime outputs (reproducible from scripts)
+artifacts/
+checkpoints/*.pt
+checkpoints/*.pth
+
+# Copied LLM tactics (optional local library)
+tactics_library/*.py
+
+# LaTeX auxiliary (keep *.tex)
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc

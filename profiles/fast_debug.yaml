@@ -1,0 +1,8 @@
+total_env_steps: 800
+rollout_horizon: 128
+seed: 0
+device: cpu
+env_id: CartPole-v1
+
+# Keep CI / smoke jobs fast while still exercising post-injection outer PPO (gymnasium path).
+outer_loop_env_steps: 512

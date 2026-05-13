@@ -1,0 +1,26 @@
+domain_id: posg_simple_adversary
+domain_version: "1"
+total_env_steps: 50000
+rollout_horizon: 512
+max_cycles: 25
+seed: 0
+device: cpu
+stop_and_inject: false
+warm_start_steps: 20000
+ib_beta: 0.0
+
+# After Level-4 injection: PPO continuation with synthesized reward shaping (wizard/custom/gymnasium).
+outer_loop_env_steps: 25000
+
+# Multi-agent (MAPPO): optional continuation with Level-4 adversary script fixed (good agents still train).
+outer_loop_mappo_env_steps: 25000
+
+# Repeat MAPPO outer-loop segments (each continues from prior checkpoint).
+outer_loop_inject_rounds: 1
+
+# Traffic template: optional second PPO segment (warm-started). Set >0 to enable (default off).
+outer_loop_traffic_env_steps: 0
+
+# Expert Gym jobs only: optional follow-up MAPPO on a registered domain (see JobSpec robustness_*).
+# robustness_mappo_env_steps: 25000
+
